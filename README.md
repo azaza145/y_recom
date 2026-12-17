@@ -29,6 +29,21 @@ npm test         # tests du moteur de recommandation (Node 22.18+)
 npm run build
 ```
 
+
+## Docker
+
+L'image construit le site (tests compris) avec Node 22, puis le sert avec nginx sur le port 80.
+
+```sh
+docker compose up --build -d     # http://localhost:8080
+# ou
+docker build -t recommendation-site .
+docker run -d -p 8080:80 recommendation-site
+```
+
+`docker/nginx.conf` sert les modèles `.glb`, les vidéos et les schémas avec les bons types, met en cache les fichiers
+versionnés et renvoie `index.html` pour le reste (les routes sont dans le `#`).
+
 ## Structure
 
 | Chemin | Rôle |
