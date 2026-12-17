@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import ShinyText from '../components/reactbits/ShinyText/ShinyText'
 import AnimatedContent from '../components/reactbits/AnimatedContent/AnimatedContent'
 import { RESOURCES, type Resource } from '../data/resources'
 import { DEFAULT_PARAMS, METHODS, buildIndex, recommend, type MethodId, type Params } from '../recsys/engine'
@@ -53,7 +52,7 @@ export function ForYou({ api, open }: { api: UserApi; open: (r: Resource) => voi
   return (
     <div className="container page">
       <header className="page__head">
-        <h1><ShinyText text="Pour vous" color="#EDEBF5" shineColor="#C4B5FD" speed={3} /></h1>
+        <h1 className="h1">Pour vous</h1>
         <p className="section__lead">Votre liste est recalculée à chaque changement de profil, de méthode ou de paramètre.</p>
       </header>
 

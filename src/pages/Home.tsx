@@ -1,153 +1,173 @@
-import Aurora from '../components/reactbits/Aurora/Aurora'
-import BlurText from '../components/reactbits/BlurText/BlurText'
-import RotatingText from '../components/reactbits/RotatingText/RotatingText'
-import GradientText from '../components/reactbits/GradientText/GradientText'
-import StarBorder from '../components/reactbits/StarBorder/StarBorder'
+import { useMemo, useState } from 'react'
 import CountUp from '../components/reactbits/CountUp/CountUp'
-import { RESOURCES, TOPICS, KIND_LABEL } from '../data/resources'
-import { METHODS, type MethodId } from '../recsys/engine'
-import { jumpTo, ClipReveal, DoubleMarquee, HorizontalPin, KineticTitle, Magnetic, StackCards, Tilt } from '../fx/fx'
-import { IconArrowRight, IconFlask, IconGrid, IconSparkles, KindIcon } from '../ui/icons'
+import AnimatedContent from '../components/reactbits/AnimatedContent/AnimatedContent'
+import { KIND_LABEL, RESOURCES, TOPICS } from '../data/resources'
+import { DEFAULT_PARAMS, METHODS, novelty, recommend, redundancy, type MethodId } from '../recsys/engine'
+import { INDEX } from './ForYou'
+import { IconArrowRight } from '../ui/icons'
 
-const STEPS = [
-  { n: '1', title: 'Décrivez vos intérêts', text: 'Quelques mots-clés suffisent : css grid, react, sql… Sans profil, la plateforme se replie sur la popularité, et le dit.' },
-  { n: '2', title: 'Explorez et réagissez', text: 'Favoris, utile ou pas utile : chaque retour explicite enrichit votre profil de contenu et retire ce qui ne vous sert pas.' },
-  { n: '3', title: 'Comparez les algorithmes', text: 'Même profil, mêmes candidats : voyez comment chaque méthode classe les blocs, et pourquoi.' },
-]
+const BY_ID = new Map(RESOURCES.map(r => [r.id, r]))
+const DEMO_INTERESTS = ['css flexbox', 'react hooks', 'sql joins', 'python classes', 'accessibility']
 
 const FORMULAS: Record<MethodId, string> = {
-  popular: 'score = vues / max vues',
-  random: 'score ~ U(0, 1), graine fixée',
-  tfidf: 'cos(profil, bloc) sur TF-IDF',
+  popular: 'vues / max vues',
+  random: 'U(0, 1), graine fixée',
+  tfidf: 'cos(profil, bloc)',
   tfidf_mmr: 'λ·rel − (1−λ)·max sim',
-  hybrid_mmr: 'α·contenu + (1−α)·popularité',
+  hybrid_mmr: 'α·contenu + (1−α)·pop.',
 }
-const HUES = ['#6366F1', '#8B5CF6', '#A855F7', '#D946EF', '#EC4899']
 
-const TAG_ROW = [...new Set(RESOURCES.flatMap(r => r.tags))].filter(t => t.length < 22).slice(0, 18)
-const FEATURED = ['workshop-cat-photo-app', 'workshop-flexbox-photo-gallery', 'lecture-working-with-data-in-react', 'lab-tribute-page']
-  .map(id => RESOURCES.find(r => r.id === id)).filter(r => r !== undefined)
+/** Le produit en direct : un intérêt choisi, le classement réel du moteur. */
+function LiveRanking() {
+  const [interest, setInterest] = useState(DEMO_INTERESTS[0])
+  const result = useMemo(() => recommend('tfidf_mmr', { interests: interest, liked: [] }, RESOURCES, { ...DEFAULT_PARAMS, k: 4 }, INDEX), [interest])
+  const max = Math.max(...result.items.map(i => i.relevance), 1e-9)
+  return (
+    <div className="demo" aria-label="Exemple de classement en direct">
+      <div className="demo__bar">
+        <span className="demo__label">Je veux apprendre</span>
+        <div className="demo__chips" role="radiogroup" aria-label="Intérêt d’exemple">
+          {DEMO_INTERESTS.map(t => (
+            <button key={t} role="radio" aria-checked={interest === t} className={`chip chip--btn ${interest === t ? 'is-on' : ''}`} onClick={() => setInterest(t)}>{t}</button>
+          ))}
+        </div>
+      </div>
+      <ol className="demo__list" aria-live="polite">
+        {result.items.map((it, i) => {
+          const r = BY_ID.get(it.id)!
+          return (
+            <li key={`${interest}-${it.id}`} className="demo__item">
+              <span className="demo__rank mono">{String(i + 1).padStart(2, '0')}</span>
+              <div className="demo__body">
+                <strong>{r.title}</strong>
+                <span className="muted small">{KIND_LABEL[r.kind]} · {r.topic}</span>
+                <span className="because">{it.because.map(b => <span key={b} className="chip">{b}</span>)}</span>
+              </div>
+              <span className="demo__score">
+                <span className="mono">{it.relevance.toFixed(2)}</span>
+                <span className="bar" aria-hidden="true"><span style={{ transform: `scaleX(${it.relevance / max})` }} /></span>
+              </span>
+            </li>
+          )
+        })}
+      </ol>
+      <p className="demo__foot mono">TF-IDF + MMR · λ 0,7 · {result.ms.toFixed(1)} ms · {RESOURCES.length} blocs</p>
+    </div>
+  )
+}
+
+const Reveal = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => (
+  <AnimatedContent distance={12} duration={0.32} ease="power2.out" delay={delay} trigger="scroll">{children}</AnimatedContent>
+)
 
 export function Home({ go }: { go: (r: string) => void }) {
+  const compare = useMemo(() => METHODS.map(m => {
+    const res = recommend(m.id, { interests: 'react hooks', liked: [] }, RESOURCES, { ...DEFAULT_PARAMS, k: 5 }, INDEX)
+    const ids = res.items.map(i => i.id)
+    return { m, res, red: redundancy(ids, INDEX), nov: novelty(ids, RESOURCES), first: BY_ID.get(ids[0])!.title }
+  }), [])
+
   return (
     <>
-      <section className="hero">
-        <div className="hero__bg" aria-hidden="true">
-          <Aurora colorStops={['#6366F1', '#8B5CF6', '#EC4899']} amplitude={1.1} blend={0.55} speed={0.6} />
-        </div>
-        <div className="hero__inner container">
-          <p className="eyebrow"><IconSparkles width={16} height={16} />Recommandations sur le curriculum freeCodeCamp</p>
-          <h1 className="hero__title">
-            <BlurText text="Des cours qui vous ressemblent," animateBy="words" delay={90} className="hero__line" trigger="load" />
-            <span className="hero__line hero__rotating">
-              classés par&nbsp;
-              <RotatingText texts={['le contenu', 'la popularité', 'la diversité', 'vos retours']} mainClassName="rotating-pill"
-                staggerDuration={0.02} rotationInterval={2400} effect="slide" />
-            </span>
-          </h1>
-          <p className="hero__lead">
-            Parcourez les cours, ateliers et labs de freeCodeCamp, puis observez en direct comment{' '}
-            <GradientText colors={['#A78BFA', '#F472B6', '#818CF8']} animationSpeed={6} className="inline-gradient">TF-IDF, MMR et la fusion hybride</GradientText>{' '}
-            construisent votre liste.
+      <section className="hero container">
+        <div className="hero__copy">
+          <p className="kicker">Pour les élèves de freeCodeCamp</p>
+          <h1 className="h-display">Trouvez votre prochaine leçon, et voyez pourquoi.</h1>
+          <p className="lead">
+            Dites ce que vous voulez apprendre : Recsys Lab classe les {RESOURCES.length} blocs du curriculum freeCodeCamp
+            avec TF-IDF et MMR, et affiche les mots qui justifient chaque rang.
           </p>
-          <div className="hero__cta">
-            <Magnetic>
-              <StarBorder as="button" className="cta-star" color="#C4B5FD" theme="dark" onClick={() => go('pour-vous')} data-cursor="C’est parti">
-                <span className="with-icon">Voir mes recommandations<IconArrowRight /></span>
-              </StarBorder>
-            </Magnetic>
-            <Magnetic>
-              <button className="btn btn--ghost btn--lg" onClick={() => go('lab')} data-cursor="Comparer"><IconFlask />Ouvrir le laboratoire</button>
-            </Magnetic>
+          <div className="hero__actions">
+            <button className="btn btn--primary btn--lg" onClick={() => go('pour-vous')}>Obtenir mes recommandations<IconArrowRight /></button>
+            <button className="link-btn link-btn--underline" onClick={() => go('lab')}>Comparer les 5 algorithmes</button>
           </div>
         </div>
-        <a href="#comment" onClick={e => jumpTo(e, 'comment')} className="scroll-hint" aria-label="Descendre vers « Comment ça marche »" data-cursor="Défiler"><span /></a>
+        <LiveRanking />
       </section>
 
-      <DoubleMarquee rows={[TOPICS, TAG_ROW]} />
-
-      <section className="container stats" aria-label="Chiffres clés">
-        {[
-          { to: RESOURCES.length, label: 'blocs freeCodeCamp' },
-          { to: TOPICS.length, label: 'certifications' },
-          { to: METHODS.length, label: 'algorithmes comparables' },
-          { to: RESOURCES.reduce((s, r) => s + r.steps, 0), label: 'étapes d’exercices' },
-        ].map(s => (
-          <Tilt className="stat" key={s.label}>
-            <CountUp to={s.to} duration={1.6} className="stat__num" trigger="view" />
-            <span className="stat__label">{s.label}</span>
-          </Tilt>
-        ))}
-      </section>
-
-      <section id="comment" aria-labelledby="comment-title">
-        <HorizontalPin>
-          <div className="hpanel hpanel--intro">
-            <KineticTitle text="Comment ça marche" className="display" id="comment-title" />
-            <p className="section__lead">Le parcours du MVP « Learning Recsys Lab » : profil, consultation, retours, puis comparaison des modèles.</p>
-          </div>
-          {STEPS.map(s => (
-            <Tilt key={s.n} className="hpanel hpanel--step">
-              <span className="hpanel__n" aria-hidden="true">{s.n}</span>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-            </Tilt>
+      <section className="proof container" aria-label="Le catalogue en chiffres">
+        <dl className="proof__nums">
+          {[
+            { to: RESOURCES.length, label: 'blocs du curriculum' },
+            { to: RESOURCES.reduce((s, r) => s + r.steps, 0), label: 'étapes d’exercices' },
+            { to: TOPICS.length, label: 'certifications' },
+            { to: METHODS.length, label: 'algorithmes comparables' },
+          ].map(s => (
+            <div key={s.label}><dt>{s.label}</dt><dd><CountUp to={s.to} duration={1.2} trigger="view" separator=" " /></dd></div>
           ))}
-          <div className="hpanel hpanel--cta">
-            <p>Prêt ? Votre profil vous attend.</p>
-            <Magnetic><button className="btn btn--primary btn--lg" onClick={() => go('pour-vous')} data-cursor="Go"><IconSparkles />Commencer</button></Magnetic>
+        </dl>
+        <p className="proof__row">{TOPICS.join('  ·  ')}</p>
+      </section>
+
+      <section className="section container steps">
+        <Reveal>
+          <h2 className="h2">Trois étapes, aucune boîte noire.</h2>
+        </Reveal>
+        <div className="steps__grid">
+          <ol className="steps__list">
+            <li><span className="steps__n mono">01</span><div><h3>Écrivez vos intérêts</h3><p>En anglais, comme le contenu : <code>css grid</code>, <code>react hooks</code>, <code>sql</code>. Sans profil, le site se rabat sur la popularité et vous le dit.</p></div></li>
+            <li><span className="steps__n mono">02</span><div><h3>Réagissez aux leçons</h3><p>Un favori ou un « utile » ajoute la leçon à votre profil. « Pas utile » la retire de vos résultats.</p></div></li>
+            <li><span className="steps__n mono">03</span><div><h3>Lisez le pourquoi</h3><p>Chaque résultat montre son score de pertinence et les termes qu’il partage avec votre profil.</p></div></li>
+          </ol>
+          <Reveal delay={0.08}>
+            <figure className="snippet">
+              <div className="snippet__head"><span className="rank mono">#1</span><span className="muted small">Atelier · Responsive Web Design</span></div>
+              <p className="snippet__title">Build a Flexbox Photo Gallery</p>
+              <div className="score__row"><span>Pertinence</span><span className="mono">0.814</span></div>
+              <div className="bar"><span style={{ transform: 'scaleX(0.81)' }} /></div>
+              <p className="because">Parce que : <span className="chip">photo gallery</span><span className="chip">build flexbox</span><span className="chip">flexbox photo</span></p>
+              <figcaption className="muted small">Un résultat réel du compte de démonstration (intérêts « css flexbox, responsive layout, accessibility »).</figcaption>
+            </figure>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="band">
+        <div className="container section">
+          <Reveal>
+            <h2 className="h2">Même profil, cinq classements.</h2>
+            <p className="lead lead--band">Le laboratoire lance les cinq méthodes sur le profil « react hooks » et compare leurs listes. Ces chiffres sont calculés à l’instant, dans votre navigateur.</p>
+          </Reveal>
+          <div className="table-wrap table-wrap--band">
+            <table className="metrics metrics--band">
+              <thead><tr><th scope="col">Méthode</th><th scope="col">Première leçon proposée</th><th scope="col">Redondance</th><th scope="col">Nouveauté</th></tr></thead>
+              <tbody>
+                {compare.map(c => (
+                  <tr key={c.m.id}>
+                    <th scope="row">{c.m.name}{c.res.fallback && <span className="chip chip--warn">repli</span>}</th>
+                    <td>{c.first}</td>
+                    <td className="mono">{c.red.toFixed(3)}</td>
+                    <td className="mono">{c.nov.toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </HorizontalPin>
+          <button className="btn btn--invert" onClick={() => go('lab')}>Ouvrir le laboratoire<IconArrowRight /></button>
+        </div>
       </section>
 
-      <section className="container section" aria-labelledby="methods-title">
-        <KineticTitle text="Cinq méthodes, une interface commune" className="section__title" id="methods-title" />
-        <p className="section__lead"><code>recommend(profil, k, paramètres) → liste classée</code> : chaque méthode renvoie la méthode réellement utilisée, l’éventuel repli et les scores.</p>
-        <StackCards>
-          {METHODS.map((m, i) => (
-            <article key={m.id} className="mcard" style={{ '--hue': HUES[i] } as React.CSSProperties}>
-              <div className="mcard__head">
-                <span className="mcard__family">{m.family}</span>
-                <span className="mcard__idx" aria-hidden="true">{i + 1}/{METHODS.length}</span>
-              </div>
-              <h3 className="mcard__name">{m.name}</h3>
-              <p className="mcard__text">{m.short}</p>
-              <code className="mcard__formula">{FORMULAS[m.id]}</code>
-            </article>
-          ))}
-        </StackCards>
-      </section>
-
-      <section className="section" aria-labelledby="catalogue-title">
-        <ClipReveal className="showcase">
-          <div className="container showcase__inner">
-            <div>
-              <KineticTitle text="Un vrai catalogue, pas des données inventées" className="display display--light" id="catalogue-title" />
-              <p className="showcase__lead">
-                {RESOURCES.length} blocs tirés du dépôt open source de freeCodeCamp : HTML, CSS, JavaScript, React, Python, SQL, API, sécurité.
-              </p>
-              <Magnetic><button className="btn btn--light btn--lg" onClick={() => go('catalogue')} data-cursor="Explorer"><IconGrid />Parcourir le catalogue</button></Magnetic>
+      <section className="section container methods">
+        <Reveal>
+          <h2 className="h2">Les méthodes, en une ligne chacune.</h2>
+        </Reveal>
+        <dl className="methods__table">
+          {METHODS.map(m => (
+            <div key={m.id} className="methods__row">
+              <dt>{m.name}<span className="muted small">{m.family}</span></dt>
+              <dd>{m.short}</dd>
+              <dd className="mono">{FORMULAS[m.id]}</dd>
             </div>
-            <ul className="showcase__list">
-              {FEATURED.map(r => (
-                <li key={r.id}>
-                  <span className={`kind kind--${r.kind}`}><KindIcon kind={r.kind} />{KIND_LABEL[r.kind]}</span>
-                  <strong>{r.title}</strong>
-                  <span>{r.topic}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </ClipReveal>
+          ))}
+        </dl>
       </section>
 
-      <section className="container outro" aria-labelledby="outro-title">
-        <KineticTitle text="Votre prochain cours est à un clic." className="display outro__title" id="outro-title" />
-        <Magnetic strength={0.5}>
-          <button className="round-cta" onClick={() => go('pour-vous')} data-cursor="Allons-y">
-            <span>Pour vous</span><IconArrowRight width={28} height={28} />
-          </button>
-        </Magnetic>
+      <section className="section container closing">
+        <h2 className="h-display h-display--sm">Votre liste est prête en dix secondes.</h2>
+        <div className="closing__side">
+          <p className="lead">Créez un compte local ou utilisez le compte de démonstration. Rien n’est envoyé à un serveur.</p>
+          <button className="btn btn--primary btn--lg" onClick={() => go('pour-vous')}>Obtenir mes recommandations<IconArrowRight /></button>
+        </div>
       </section>
     </>
   )

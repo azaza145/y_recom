@@ -1,6 +1,4 @@
 import { useMemo, useState } from 'react'
-import ShinyText from '../components/reactbits/ShinyText/ShinyText'
-import SpotlightCard from '../components/reactbits/SpotlightCard/SpotlightCard'
 import { RESOURCES, type Resource } from '../data/resources'
 import { DEFAULT_PARAMS, METHODS, novelty, recommend, redundancy, type MethodId, type Params } from '../recsys/engine'
 import { likedIds, type UserApi } from '../store'
@@ -60,7 +58,7 @@ export function Lab({ api, open }: { api: UserApi; open: (r: Resource) => void }
   return (
     <div className="container page">
       <header className="page__head">
-        <h1><ShinyText text="Laboratoire d’algorithmes" color="#EDEBF5" shineColor="#F9A8D4" speed={3} /></h1>
+        <h1 className="h1">Laboratoire d’algorithmes</h1>
         <p className="section__lead">
           Même profil, mêmes paramètres, même catalogue : comparez les classements côte à côte.
           {user.interests.trim() ? <> Profil actuel : <em>{user.interests}</em>.</> : <> Votre profil est vide : les méthodes de contenu se replient sur la popularité. <a href="#pour-vous">Ajoutez des intérêts</a>.</>}
@@ -68,7 +66,7 @@ export function Lab({ api, open }: { api: UserApi; open: (r: Resource) => void }
       </header>
 
       <div className="lab-top">
-        <SpotlightCard className="lab-doc" spotlightColor="rgba(99, 102, 241, 0.2)" theme="dark">
+        <div className="panel lab-doc">
           <div className="tabs" role="tablist" aria-label="Fiche de méthode">
             {METHODS.map(m => (
               <button key={m.id} role="tab" aria-selected={focus === m.id} className={focus === m.id ? 'is-on' : ''} onClick={() => setFocus(m.id)}>{m.name}</button>
@@ -80,7 +78,7 @@ export function Lab({ api, open }: { api: UserApi; open: (r: Resource) => void }
             <pre className="formula"><code>{doc.formula}</code></pre>
             <p className="hint"><strong>Limites :</strong> {doc.limits}</p>
           </div>
-        </SpotlightCard>
+        </div>
         <div className="panel">
           <h2 className="panel__title">Paramètres de l’essai</h2>
           <ParamControls method={focus} params={params} setParams={setParams} />

@@ -13,15 +13,12 @@ inspiré du MVP [Learning Recsys Lab](https://github.com/MDSBD/sysrecomandation)
 - Les favoris et les ressources jugées utiles enrichissent le profil ; « pas utile » exclut la ressource.
   Tout est conservé dans le navigateur (localStorage), sans serveur.
 
-## Couche d'interaction
+## Design
 
-`src/fx/fx.tsx` regroupe des effets originaux inspirés de techniques vues dans des sites primés
-(projets d'étude « clone » et la bibliothèque [TweenLabs](https://github.com/TweenLabs/TweenLabs), MIT) :
-défilement fluide Lenis synchronisé avec GSAP ScrollTrigger, curseur à bulle avec libellé (`data-cursor`),
-boutons magnétiques, inclinaison 3D, titres révélés mot à mot, double bandeau défilant lié à la vitesse
-de défilement, section horizontale épinglée, cartes empilées, révélation en clip-path et rideau de transition.
-Aucun visuel, texte ou ressource de ces sites n'est repris. Tout est coupé avec `prefers-reduced-motion`,
-et le curseur n'apparaît qu'avec une souris.
+Refait avec la méthode [Taste Index](https://github.com/admud/taste-index) : brief, spécification de style
+(`design-system/recsys-lab/STYLE-SPEC.md`), texte d'abord, puis revue avec la checklist. Fond clair aux neutres teintés,
+un seul accent (outremer), Inter Tight + Inter, le produit réel en vitrine (classement en direct dans le hero, tableau
+comparatif calculé dans le navigateur), mouvements courts et sans défilement détourné.
 
 ## Lancer
 
@@ -41,7 +38,7 @@ npm run build
 | `src/data/fcc-catalogue.json` | 464 blocs (cours, ateliers, labs, projets) de 9 certifications freeCodeCamp, générés par `scripts/import_fcc.py` |
 | `src/data/resources.ts` | Types et accès au catalogue |
 | `src/pages/` | Accueil, Pour vous, Catalogue, Laboratoire |
-| `src/components/reactbits/` | Composants [React Bits](https://github.com/DavidHDev/react-bits) (TS + CSS) : Aurora, BlurText, RotatingText, GradientText, ShinyText, SpotlightCard, StarBorder, CountUp, AnimatedContent |
+| `src/components/reactbits/` | Composants [React Bits](https://github.com/DavidHDev/react-bits) (TS + CSS) : CountUp et AnimatedContent (d'autres sont disponibles dans le dossier) |
 | `.claude/skills/ui-ux-pro-max/` | Skill [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), installé au niveau du projet pour Claude Code |
 | `design-system/recsys-lab/` | Design system généré par le skill (MASTER.md) et l'adaptation au thème sombre |
 

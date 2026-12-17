@@ -9,7 +9,6 @@ import { Lab } from './pages/Lab'
 import { ResourceModal } from './ui/ResourceModal'
 import { Auth } from './pages/Auth'
 import { useSession, type Session } from './auth'
-import { CursorFollower, PageCurtain, SmoothScroll, jumpTo } from './fx/fx'
 import { IconFlask, IconGrid, IconLogo, IconLogout, IconSparkles } from './ui/icons'
 import './styles.css'
 
@@ -19,7 +18,42 @@ const NAV = [
   { route: 'lab', label: 'Laboratoire', icon: IconFlask },
 ]
 
-const FOOTER = 'Recsys Lab : démonstration inspirée de « Learning Recsys Lab ». Catalogue : curriculum freeCodeCamp (BSD-3-Clause), durées et popularité estimées. Comptes et profils conservés uniquement dans ce navigateur.'
+function SiteFooter({ onReset }: { onReset?: () => void }) {
+  return (
+    <footer className="site-footer">
+      <div className="container site-footer__inner">
+        <div className="site-footer__brand">
+          <a href="#" className="brand"><IconLogo />Recsys Lab</a>
+          <p>Recommandations transparentes sur le curriculum freeCodeCamp. Comptes et profils restent dans ce navigateur.</p>
+        </div>
+        <div>
+          <h3>Produit</h3>
+          <ul>{NAV.map(n => <li key={n.route}><a href={`#${n.route}`}>{n.label}</a></li>)}</ul>
+        </div>
+        <div>
+          <h3>Données</h3>
+          <ul>
+            <li><a href="https://www.freecodecamp.org/learn" target="_blank" rel="noreferrer">Curriculum freeCodeCamp</a></li>
+            <li><a href="https://github.com/freeCodeCamp/freeCodeCamp" target="_blank" rel="noreferrer">Source (BSD-3-Clause)</a></li>
+            <li>Durées et popularité estimées</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Projet</h3>
+          <ul>
+            <li><a href="https://github.com/azaza145/y_recom" target="_blank" rel="noreferrer">Code sur GitHub</a></li>
+            <li><a href="https://github.com/MDSBD/sysrecomandation" target="_blank" rel="noreferrer">Inspiré de Learning Recsys Lab</a></li>
+            <li><a href="https://github.com/admud/taste-index" target="_blank" rel="noreferrer">Méthode de design : Taste Index</a></li>
+          </ul>
+        </div>
+      </div>
+      <div className="container site-footer__legal">
+        <span>Démonstration pédagogique, sans serveur.</span>
+        {onReset && <ResetButton onReset={onReset} />}
+      </div>
+    </footer>
+  )
+}
 
 const PROTECTED = new Set(NAV.map(n => n.route))
 
@@ -34,13 +68,11 @@ function App() {
   // Mémorise la page protégée demandée (seulement quand l'adresse change, pas à la déconnexion).
   useEffect(() => { if (!session && PROTECTED.has(route)) setNext(route) }, [route]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (session && (route === 'connexion' || route === 'inscription')) go(next) }, [session, route]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { window.scrollTo({ top: 0 }) }, [route])
 
   return (
     <>
-      <SmoothScroll />
-      <CursorFollower />
-      <PageCurtain route={route} />
-      <a className="skip" href="#main" onClick={e => jumpTo(e, 'main')}>Aller au contenu</a>
+      <a className="skip" href="#main" onClick={e => { e.preventDefault(); const m = document.getElementById('main'); m?.setAttribute('tabindex', '-1'); m?.focus() }}>Aller au contenu</a>
       <header className="topbar">
         <div className="container topbar__inner">
           <a href="#" className="brand" aria-label="Recsys Lab, accueil"><IconLogo />Recsys Lab</a>
@@ -72,7 +104,7 @@ function App() {
         : session ? <Workspace key={session.id} session={session} route={route} go={go} />
         : <>
             <main id="main"><Home go={go} /></main>
-            <footer className="footer container"><p>{FOOTER}</p></footer>
+            <SiteFooter />
           </>}
     </>
   )
@@ -91,10 +123,7 @@ function Workspace({ session, route, go }: { session: Session; route: string; go
           : <Home go={go} />}
       </main>
 
-      <footer className="footer container">
-        <p>{FOOTER}</p>
-        <ResetButton onReset={api.reset} />
-      </footer>
+      <SiteFooter onReset={api.reset} />
 
       {opened && <ResourceModal key={opened.id} resource={opened} api={api} onClose={() => setOpened(null)} />}
     </>
@@ -105,7 +134,7 @@ function ResetButton({ onReset }: { onReset: () => void }) {
   const [armed, setArmed] = useState(false)
   return armed
     ? <span className="with-icon">Effacer intérêts, favoris et retours ?
-        <button className="link-btn danger" onClick={() => { onReset(); setArmed(false) }}>Oui, effacer</button>
+        <button className="link-btn danger-on-dark" onClick={() => { onReset(); setArmed(false) }}>Oui, effacer</button>
         <button className="link-btn" onClick={() => setArmed(false)}>Annuler</button></span>
     : <button className="link-btn" onClick={() => setArmed(true)}>Effacer mon profil local</button>
 }

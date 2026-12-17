@@ -1,7 +1,4 @@
 import { useState, type FormEvent } from 'react'
-import Aurora from '../components/reactbits/Aurora/Aurora'
-import BlurText from '../components/reactbits/BlurText/BlurText'
-import SpotlightCard from '../components/reactbits/SpotlightCard/SpotlightCard'
 import { AuthError, demoSignIn, signIn, signUp, type Session } from '../auth'
 import { IconArrowRight, IconCheck, IconEye, IconEyeOff, IconLogo } from '../ui/icons'
 
@@ -49,11 +46,10 @@ export function Auth({ onAuth, initialMode = 'login' }: { onAuth: (s: Session) =
 
   return (
     <div className="auth">
-      <section className="auth__art" aria-hidden="true">
-        <Aurora colorStops={['#6366F1', '#8B5CF6', '#EC4899']} amplitude={1.2} blend={0.6} speed={0.5} />
+      <section className="auth__art" aria-label="Ce que vous obtenez">
         <div className="auth__art-inner">
-          <IconLogo width={36} height={36} />
-          <BlurText text="Votre laboratoire de recommandation personnel" animateBy="words" delay={80} trigger="load" className="auth__art-title" />
+          <IconLogo width={28} height={28} />
+          <p className="auth__art-title">Un profil, une liste de leçons freeCodeCamp classée pour vous.</p>
           <ul className="perks">
             {PERKS.map(p => <li key={p}><IconCheck width={16} height={16} />{p}</li>)}
           </ul>
@@ -61,7 +57,7 @@ export function Auth({ onAuth, initialMode = 'login' }: { onAuth: (s: Session) =
       </section>
 
       <section className="auth__panel">
-        <SpotlightCard className="auth__card" spotlightColor="rgba(139, 92, 246, 0.2)" theme="dark">
+        <div className="auth__card">
           <h1 className="auth__title">{signup ? 'Créer un compte' : 'Se connecter'}</h1>
           <p className="muted">{signup ? 'Quelques secondes suffisent, sans e-mail de confirmation.' : 'Retrouvez votre profil, vos favoris et vos retours.'}</p>
 
@@ -123,7 +119,7 @@ export function Auth({ onAuth, initialMode = 'login' }: { onAuth: (s: Session) =
             </button>
           </p>
           <p className="hint small">Démonstration sans serveur : les comptes restent dans ce navigateur. N’utilisez pas un mot de passe que vous employez ailleurs.</p>
-        </SpotlightCard>
+        </div>
       </section>
     </div>
   )

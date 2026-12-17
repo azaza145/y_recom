@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import ShinyText from '../components/reactbits/ShinyText/ShinyText'
 import { KIND_LABEL, LEVELS, RESOURCES, TOPICS, type Kind, type Resource } from '../data/resources'
 import { normalize } from '../recsys/engine'
 import type { UserApi } from '../store'
@@ -33,7 +32,7 @@ export function Catalogue({ api, open }: { api: UserApi; open: (r: Resource) => 
   return (
     <div className="container page">
       <header className="page__head">
-        <h1><ShinyText text="Catalogue" color="#EDEBF5" shineColor="#C4B5FD" speed={3} /></h1>
+        <h1 className="h1">Catalogue</h1>
         <p className="section__lead">Les blocs du curriculum <a href="https://www.freecodecamp.org/learn" target="_blank" rel="noreferrer">freeCodeCamp</a> : recherche par titre ou mot-clé, filtres par certification, niveau et type.</p>
       </header>
 
