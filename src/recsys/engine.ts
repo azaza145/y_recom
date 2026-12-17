@@ -256,3 +256,56 @@ export function novelty(ids: string[], items: Item[]): number {
   if (!ids.length) return 0
   return ids.reduce((s, id) => s - Math.log2(byId.get(id)!.views / total), 0) / ids.length
 }
+
+/**
+ * Carte 3D du catalogue : positionnement multidimensionnel classique (MDS) sur la matrice
+ * des similarités cosinus TF-IDF, centrée deux fois ; les 3 premiers vecteurs propres
+ * (itération de la puissance avec déflation) donnent les coordonnées x, y, z.
+ * Les ressources proches dans l'espace TF-IDF sont proches sur la carte.
+ */
+export function embed3d(ids: string[], index: TfidfIndex, iterations = 60): [number, number, number][] {
+  const n = ids.length
+  const vecs = ids.map(id => index.vectors.get(id)!)
+  const K = Array.from({ length: n }, () => new Float64Array(n))
+  for (let i = 0; i < n; i++) {
+    K[i][i] = 1
+    for (let j = i + 1; j < n; j++) { const s = cosine(vecs[i], vecs[j]); K[i][j] = s; K[j][i] = s }
+  }
+  // Double centrage : B = J K J
+  const row = K.map(r => r.reduce((a, b) => a + b, 0) / n)
+  const all = row.reduce((a, b) => a + b, 0) / n
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) K[i][j] = K[i][j] - row[i] - row[j] + all
+
+  const coords: [number, number, number][] = ids.map(() => [0, 0, 0])
+  const r = rng(7)
+  for (let d = 0; d < 3; d++) {
+    let v = Float64Array.from({ length: n }, () => r() - 0.5)
+    let lambda = 0
+    for (let it = 0; it < iterations; it++) {
+      const w = new Float64Array(n)
+      for (let i = 0; i < n; i++) { let s = 0; const Ki = K[i]; for (let j = 0; j < n; j++) s += Ki[j] * v[j]; w[i] = s }
+      const norm = Math.hypot(...w) || 1
+      lambda = norm
+      v = w.map(x => x / norm)
+    }
+    const scale = Math.sqrt(Math.max(lambda, 0))
+    for (let i = 0; i < n; i++) coords[i][d] = v[i] * scale
+    // Déflation : B ← B − λ v vᵀ
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) K[i][j] -= lambda * v[i] * v[j]
+  }
+  // Normalisation dans le cube [-1, 1]
+  const max = Math.max(...coords.flat().map(Math.abs), 1e-9)
+  return coords.map(c => [c[0] / max, c[1] / max, c[2] / max])
+}
+
+/** Position d'un profil sur la carte : barycentre de ses voisins pondéré par la similarité. */
+export function placeProfile(profile: Profile, items: Item[], index: TfidfIndex, coords: Map<string, [number, number, number]>, k = 8): [number, number, number] | null {
+  const pv = profileVector(profile, items, index)
+  if (!pv.size) return null
+  const near = items.map(i => ({ id: i.id, s: cosine(pv, index.vectors.get(i.id)!) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, k)
+  const total = near.reduce((a, b) => a + b.s, 0)
+  if (!total) return null
+  const p: [number, number, number] = [0, 0, 0]
+  for (const { id, s } of near) { const c = coords.get(id)!; for (let d = 0; d < 3; d++) p[d] += (c[d] * s) / total }
+  return p
+}

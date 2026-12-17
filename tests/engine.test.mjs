@@ -74,3 +74,21 @@ test('les explications ne répètent pas les mots d’un bigramme', () => {
   assert.ok(because.includes('css flexbox'), because.join())
   assert.ok(!because.includes('flexbox') && !because.includes('css'))
 })
+
+test('carte 3D : coordonnées bornées et voisins TF-IDF proches', async () => {
+  const { embed3d } = await import('../src/recsys/engine.ts')
+  const ids = RESOURCES.map(r => r.id)
+  const t0 = performance.now()
+  const coords = embed3d(ids, index)
+  const ms = performance.now() - t0
+  assert.equal(coords.length, ids.length)
+  for (const c of coords) for (const v of c) assert.ok(Number.isFinite(v) && Math.abs(v) <= 1 + 1e-9)
+  // Les blocs les plus similaires sont plus proches que la moyenne des paires.
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+  const pos = new Map(ids.map((id, i) => [id, coords[i]]))
+  const a = 'lecture-working-with-css-flexbox', b = 'workshop-flexbox-photo-gallery'
+  let mean = 0, n = 0
+  for (let i = 0; i < ids.length; i += 7) for (let j = i + 3; j < ids.length; j += 11) { mean += dist(coords[i], coords[j]); n++ }
+  assert.ok(dist(pos.get(a), pos.get(b)) < mean / n, `flexbox pair ${dist(pos.get(a), pos.get(b))} vs mean ${mean / n}`)
+  console.log(`embed3d: ${ms.toFixed(0)} ms`)
+})

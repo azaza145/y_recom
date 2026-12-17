@@ -337,3 +337,42 @@ input[type='range'] { width: 100%; accent-color: var(--accent); min-height: 28px
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 .site-footer .link-btn:hover { color: var(--band-ink); } .danger-on-dark { color: #f2a39c; }
+
+/* ===== 3D lesson map ===== */
+.space { margin: 0; display: grid; gap: 1rem; }
+.space__stage { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.space__canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.space__canvas:active { cursor: grabbing; }
+.space__canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.space__loading { display: grid; place-items: center; height: 100%; color: var(--muted); }
+.space__tip { position: absolute; z-index: 2; transform: translate(14px, -50%); max-width: 280px; display: grid; gap: 0.15rem; padding: 0.7rem 0.85rem; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-sm); box-shadow: 0 12px 30px -12px rgba(22, 22, 26, 0.3); pointer-events: auto; }
+.space__tip strong { font-size: 0.92rem; line-height: 1.3; }
+.space__tip .space__dot { position: absolute; left: -5px; top: 50%; translate: 0 -50%; }
+.space__controls { position: absolute; top: 0.6rem; right: 0.6rem; display: flex; gap: 0.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 0.15rem; }
+.space__controls .icon-btn { margin: 0; width: 40px; height: 40px; font-size: 1.1rem; font-weight: 600; color: var(--ink); }
+.space__help { position: absolute; left: 0.9rem; bottom: 0.6rem; margin: 0; color: var(--muted); pointer-events: none; }
+.space__legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem 1.5rem; font-size: 0.84rem; color: var(--muted); }
+.space__legend ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; }
+.space__legend li { display: inline-flex; align-items: center; gap: 0.4rem; }
+.space__caption { color: var(--ink); }
+.space__dot { display: inline-block; width: 10px; height: 10px; border-radius: 999px; flex: none; }
+.space__dot--you { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.space-section__head { display: grid; gap: 1rem; margin-bottom: 2rem; }
+.space-section__head .lead { margin: 0; }
+@media (max-width: 680px) { .space__help { display: none; } }
+
+.view-toggle { margin-bottom: 1rem; }
+.lab-space { margin-top: 2.5rem; }
+.lab-space .h2 { max-width: none; font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
+
+/* Flip card (React Bits TiltedCard) */
+.snippet-wrap { position: sticky; top: 96px; display: grid; gap: 0.7rem; }
+.snippet-wrap .tilted-card { --tc-shadow-color: rgba(22, 22, 26, 0.35); }
+.snippet-wrap .snippet { position: static; height: 100%; }
+.snippet--back { background: var(--band); color: var(--band-ink); border-color: var(--band); align-content: start; }
+.snippet--back .muted { color: var(--band-muted); }
+.snippet--back code { background: #2a2a31; color: var(--band-ink); }
+.snippet__calc { margin: 0.3rem 0; padding-left: 1.2rem; display: grid; gap: 0.45rem; font-size: 0.93rem; }
+.snippet__flip { color: var(--accent-ink); font-weight: 600; margin-top: auto; }
+.snippet__caption { margin: 0; }
+@media (max-width: 900px) { .snippet-wrap { position: static; } }

@@ -5,6 +5,8 @@ import { KIND_LABEL, RESOURCES, TOPICS } from '../data/resources'
 import { DEFAULT_PARAMS, METHODS, novelty, recommend, redundancy, type MethodId } from '../recsys/engine'
 import { INDEX } from './ForYou'
 import { IconArrowRight } from '../ui/icons'
+import { LessonSpace } from '../ui/LessonSpace'
+import TiltedCard from '../components/reactbits/TiltedCard/TiltedCard'
 
 const BY_ID = new Map(RESOURCES.map(r => [r.id, r]))
 const DEMO_INTERESTS = ['css flexbox', 'react hooks', 'sql joins', 'python classes', 'accessibility']
@@ -53,6 +55,28 @@ function LiveRanking() {
       </ol>
       <p className="demo__foot mono">TF-IDF + MMR · λ 0,7 · {result.ms.toFixed(1)} ms · {RESOURCES.length} blocs</p>
     </div>
+  )
+}
+
+const SPACE_INTERESTS = ['css grid', 'react state', 'sql', 'python data analysis', 'security']
+
+/** Section 3D : la carte des leçons et le profil choisi relié à ses recommandations. */
+function SpaceSection() {
+  const [interest, setInterest] = useState(SPACE_INTERESTS[0])
+  const ids = useMemo(() => recommend('tfidf_mmr', { interests: interest, liked: [] }, RESOURCES, { ...DEFAULT_PARAMS, k: 6 }, INDEX).items.map(i => i.id), [interest])
+  return (
+    <section className="section container space-section" aria-labelledby="space-title">
+      <div className="space-section__head">
+        <h2 className="h2" id="space-title">Les {RESOURCES.length} leçons, dans l’espace.</h2>
+        <p className="lead">Chaque point est une leçon. Deux leçons au vocabulaire proche sont proches sur la carte. Choisissez un intérêt : votre profil apparaît en bleu, relié à ses six recommandations.</p>
+        <div className="demo__chips" role="radiogroup" aria-label="Intérêt pour la carte">
+          {SPACE_INTERESTS.map(t => (
+            <button key={t} role="radio" aria-checked={interest === t} className="chip chip--btn" onClick={() => setInterest(t)}>{t}</button>
+          ))}
+        </div>
+      </div>
+      <LessonSpace index={INDEX} interests={interest} highlight={ids} caption="Projection 3D (MDS) des similarités TF-IDF entre leçons." />
+    </section>
   )
 }
 
@@ -110,17 +134,40 @@ export function Home({ go }: { go: (r: string) => void }) {
             <li><span className="steps__n mono">03</span><div><h3>Lisez le pourquoi</h3><p>Chaque résultat montre son score de pertinence et les termes qu’il partage avec votre profil.</p></div></li>
           </ol>
           <Reveal delay={0.08}>
-            <figure className="snippet">
-              <div className="snippet__head"><span className="rank mono">#1</span><span className="muted small">Atelier · Responsive Web Design</span></div>
-              <p className="snippet__title">Build a Flexbox Photo Gallery</p>
-              <div className="score__row"><span>Pertinence</span><span className="mono">0.814</span></div>
-              <div className="bar"><span style={{ transform: 'scaleX(0.81)' }} /></div>
-              <p className="because">Parce que : <span className="chip">photo gallery</span><span className="chip">build flexbox</span><span className="chip">flexbox photo</span></p>
-              <figcaption className="muted small">Un résultat réel du compte de démonstration (intérêts « css flexbox, responsive layout, accessibility »).</figcaption>
-            </figure>
+            <div className="snippet-wrap">
+              <TiltedCard
+                containerHeight="300px" imageHeight="300px" imageWidth="100%" containerWidth="100%"
+                rotateAmplitude={10} scaleOnHover={1.02} radius={14} glare={0.25} shadow={0.25} showTooltip={false}
+                captionText="Résultat numéro 1, cliquer pour voir comment le score est calculé"
+                backContent={
+                  <div className="snippet snippet--back">
+                    <span className="small muted">Comment ce score est calculé</span>
+                    <ol className="snippet__calc">
+                      <li>Profil = intérêts + leçons aimées, en vecteur TF-IDF.</li>
+                      <li>Leçon = titre ×2, thème, mots-clés, description.</li>
+                      <li><code>cos(profil, leçon) = 0.814</code></li>
+                      <li>MMR λ 0,7 garde ce rang : rien de plus proche n’est déjà choisi.</li>
+                    </ol>
+                    <span className="small muted">Cliquer pour revenir</span>
+                  </div>
+                }
+              >
+                <div className="snippet">
+                  <div className="snippet__head"><span className="rank mono">#1</span><span className="muted small">Atelier · Responsive Web Design</span></div>
+                  <p className="snippet__title">Build a Flexbox Photo Gallery</p>
+                  <div className="score__row"><span>Pertinence</span><span className="mono">0.814</span></div>
+                  <div className="bar"><span style={{ transform: 'scaleX(0.81)' }} /></div>
+                  <p className="because">Parce que : <span className="chip">photo gallery</span><span className="chip">build flexbox</span><span className="chip">flexbox photo</span></p>
+                  <span className="snippet__flip small">Cliquer pour retourner la carte</span>
+                </div>
+              </TiltedCard>
+              <p className="muted small snippet__caption">Un résultat réel du compte de démonstration (intérêts « css flexbox, responsive layout, accessibility »).</p>
+            </div>
           </Reveal>
         </div>
       </section>
+
+      <SpaceSection />
 
       <section className="band">
         <div className="container section">

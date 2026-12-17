@@ -5,6 +5,7 @@ import { DEFAULT_PARAMS, METHODS, buildIndex, recommend, type MethodId, type Par
 import { likedIds, type UserApi } from '../store'
 import { ResourceCard } from '../ui/ResourceCard'
 import { IconInfo, IconRefresh } from '../ui/icons'
+import { LessonSpace } from '../ui/LessonSpace'
 
 const SUGGESTIONS = ['html forms', 'css flexbox', 'accessibility', 'javascript arrays', 'react', 'python', 'sql', 'node express', 'data visualization']
 export const INDEX = buildIndex(RESOURCES)
@@ -35,6 +36,7 @@ export function ForYou({ api, open }: { api: UserApi; open: (r: Resource) => voi
   const [method, setMethod] = useState<MethodId>('tfidf_mmr')
   const [params, setParams] = useState<Params>(DEFAULT_PARAMS)
   const [hideSeen, setHideSeen] = useState(false)
+  const [view, setView] = useState<'list' | 'space'>('list')
   const liked = likedIds(user)
 
   const result = useMemo(
@@ -100,6 +102,14 @@ export function ForYou({ api, open }: { api: UserApi; open: (r: Resource) => voi
               <span className="muted mono"> {result.ms.toFixed(1)} ms</span>
             </div>
           </div>
+          <div className="segmented view-toggle" role="group" aria-label="Affichage">
+            <button aria-pressed={view === 'list'} onClick={() => setView('list')}>Liste</button>
+            <button aria-pressed={view === 'space'} onClick={() => setView('space')}>Carte 3D</button>
+          </div>
+          {view === 'space' ? (
+            <LessonSpace index={INDEX} interests={user.interests} liked={liked} highlight={result.items.map(i => i.id)} onOpen={open} height={560}
+              caption="Vos recommandations sont reliées à votre profil. Cliquez un point pour ouvrir la leçon." />
+          ) : (
           <div className="grid">
             {result.items.map((it, i) => {
               const r = byId.get(it.id)!
@@ -112,6 +122,7 @@ export function ForYou({ api, open }: { api: UserApi; open: (r: Resource) => voi
               )
             })}
           </div>
+          )}
           <p className="hint">Les scores sont des pertinences, pas des probabilités. Avec MMR, une pertinence plus faible peut passer devant si elle apporte de la diversité.</p>
         </section>
       </div>

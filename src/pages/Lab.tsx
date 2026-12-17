@@ -3,6 +3,7 @@ import { RESOURCES, type Resource } from '../data/resources'
 import { DEFAULT_PARAMS, METHODS, novelty, recommend, redundancy, type MethodId, type Params } from '../recsys/engine'
 import { likedIds, type UserApi } from '../store'
 import { INDEX, ParamControls } from './ForYou'
+import { LessonSpace } from '../ui/LessonSpace'
 
 const DOCS: Record<MethodId, { steps: string[]; formula: string; limits: string }> = {
   popular: {
@@ -107,6 +108,13 @@ export function Lab({ api, open }: { api: UserApi; open: (r: Resource) => void }
         </table>
       </div>
       <p className="hint">Redondance = similarité cosinus TF-IDF moyenne entre paires de la liste : plus elle est basse, plus la liste est diversifiée (barre relative au maximum). Nouveauté = −log₂ de la part de vues moyenne. Résultats descriptifs sur un catalogue synthétique, sans valeur statistique.</p>
+
+      <section className="lab-space" aria-label="Carte 3D de la méthode sélectionnée">
+        <h2 className="h2">Où se trouvent les choix de « {METHODS.find(m => m.id === focus)!.name} » ?</h2>
+        <LessonSpace index={INDEX} interests={user.interests} liked={liked} onOpen={open} height={480}
+          highlight={runs.find(r => r.method.id === focus)!.res.items.map(i => i.id)}
+          caption="Changez de méthode avec les onglets : une liste diversifiée (MMR) s’étale davantage sur la carte." />
+      </section>
 
       <div className="columns">
         {runs.map(r => (
