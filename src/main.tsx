@@ -9,6 +9,7 @@ import { Lab } from './pages/Lab'
 import { ResourceModal } from './ui/ResourceModal'
 import { Auth } from './pages/Auth'
 import { useSession, type Session } from './auth'
+import { CursorFollower, PageCurtain, SmoothScroll, jumpTo } from './fx/fx'
 import { IconFlask, IconGrid, IconLogo, IconLogout, IconSparkles } from './ui/icons'
 import './styles.css'
 
@@ -17,6 +18,8 @@ const NAV = [
   { route: 'catalogue', label: 'Catalogue', icon: IconGrid },
   { route: 'lab', label: 'Laboratoire', icon: IconFlask },
 ]
+
+const FOOTER = 'Recsys Lab : démonstration inspirée de « Learning Recsys Lab ». Catalogue : curriculum freeCodeCamp (BSD-3-Clause), durées et popularité estimées. Comptes et profils conservés uniquement dans ce navigateur.'
 
 const PROTECTED = new Set(NAV.map(n => n.route))
 
@@ -34,7 +37,10 @@ function App() {
 
   return (
     <>
-      <a className="skip" href="#main">Aller au contenu</a>
+      <SmoothScroll />
+      <CursorFollower />
+      <PageCurtain route={route} />
+      <a className="skip" href="#main" onClick={e => jumpTo(e, 'main')}>Aller au contenu</a>
       <header className="topbar">
         <div className="container topbar__inner">
           <a href="#" className="brand" aria-label="Recsys Lab, accueil"><IconLogo />Recsys Lab</a>
@@ -64,7 +70,10 @@ function App() {
       {needsAuth
         ? <main id="main"><Auth key={route} onAuth={onAuth} initialMode={route === 'inscription' ? 'signup' : 'login'} /></main>
         : session ? <Workspace key={session.id} session={session} route={route} go={go} />
-        : <main id="main"><Home go={go} /></main>}
+        : <>
+            <main id="main"><Home go={go} /></main>
+            <footer className="footer container"><p>{FOOTER}</p></footer>
+          </>}
     </>
   )
 }
@@ -83,7 +92,7 @@ function Workspace({ session, route, go }: { session: Session; route: string; go
       </main>
 
       <footer className="footer container">
-        <p>Recsys Lab : démonstration inspirée de « Learning Recsys Lab ». Catalogue : curriculum freeCodeCamp (BSD-3-Clause), durées et popularité estimées. Comptes et profils conservés uniquement dans ce navigateur.</p>
+        <p>{FOOTER}</p>
         <ResetButton onReset={api.reset} />
       </footer>
 

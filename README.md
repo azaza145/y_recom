@@ -13,6 +13,16 @@ inspiré du MVP [Learning Recsys Lab](https://github.com/MDSBD/sysrecomandation)
 - Les favoris et les ressources jugées utiles enrichissent le profil ; « pas utile » exclut la ressource.
   Tout est conservé dans le navigateur (localStorage), sans serveur.
 
+## Couche d'interaction
+
+`src/fx/fx.tsx` regroupe des effets originaux inspirés de techniques vues dans des sites primés
+(projets d'étude « clone » et la bibliothèque [TweenLabs](https://github.com/TweenLabs/TweenLabs), MIT) :
+défilement fluide Lenis synchronisé avec GSAP ScrollTrigger, curseur à bulle avec libellé (`data-cursor`),
+boutons magnétiques, inclinaison 3D, titres révélés mot à mot, double bandeau défilant lié à la vitesse
+de défilement, section horizontale épinglée, cartes empilées, révélation en clip-path et rideau de transition.
+Aucun visuel, texte ou ressource de ces sites n'est repris. Tout est coupé avec `prefers-reduced-motion`,
+et le curseur n'apparaît qu'avec une souris.
+
 ## Lancer
 
 ```sh

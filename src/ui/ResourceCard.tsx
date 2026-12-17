@@ -16,7 +16,7 @@ interface Props {
 
 export function ResourceCard({ resource: r, rank, score, mmr, because, favorite, seen, onOpen, onFavorite }: Props) {
   return (
-    <SpotlightCard className="rcard" spotlightColor="rgba(139, 92, 246, 0.22)" theme="dark">
+    <SpotlightCard data-cursor="Ouvrir" className="rcard" spotlightColor="rgba(139, 92, 246, 0.22)" theme="dark">
       <div className="rcard__top">
         <span className={`kind kind--${r.kind}`}><KindIcon kind={r.kind} />{KIND_LABEL[r.kind]}</span>
         {rank !== undefined && <span className="rank" aria-label={`Rang ${rank}`}>#{rank}</span>}
