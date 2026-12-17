@@ -2,10 +2,12 @@ import { useEffect, useRef } from 'react'
 import { KIND_LABEL, type Resource } from '../data/resources'
 import type { UserApi } from '../store'
 import { ModelStage } from './ModelStage'
+import { useTimeTracker, type Who } from './useTimeTracker'
 import { IconCheck, IconClock, IconExternal, IconHeart, IconThumbDown, IconThumbUp, IconX, KindIcon } from './icons'
 
-export function ResourceModal({ resource: r, api, onClose }: { resource: Resource; api: UserApi; onClose: () => void }) {
+export function ResourceModal({ resource: r, api, who, onClose }: { resource: Resource; api: UserApi; who?: Who; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
+  useTimeTracker(who ?? null, 'lesson', r.id, r.title)
   const { user } = api
   const fav = user.favorites.includes(r.id)
   const useful = user.useful.includes(r.id) ? true : user.notUseful.includes(r.id) ? false : null

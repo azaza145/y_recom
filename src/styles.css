@@ -391,3 +391,45 @@ input[type='range'] { width: 100%; accent-color: var(--accent); min-height: 28px
 .modal__model { float: right; margin: 2.2rem 0 0.5rem 1rem; }
 @media (max-width: 900px) { .kinds__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .modal__model { display: none; } }
+
+/* Admin : suivi du temps passé */
+.auth__admin { display: block; margin: 0.9rem auto 0; font-size: 0.9rem; font-weight: 500; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-strong); min-height: 44px; }
+.h3 { font-size: 1.3rem; margin: 0; }
+.admin__filters { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center; margin-bottom: 1.5rem; }
+.admin__filters .select { flex: 1 1 200px; max-width: 280px; }
+.admin__filters select { width: 100%; }
+.admin__kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; margin: 0 0 1rem; }
+.admin__kpis > div { padding: 1.1rem 1.2rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.admin__kpis dt { color: var(--muted); font-size: 0.88rem; }
+.admin__kpis dd { margin: 0.2rem 0 0; font-family: var(--display); font-weight: 600; font-size: clamp(1.5rem, 2.6vw, 2rem); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.admin__live { margin-bottom: 1rem; gap: 0.6rem; }
+.admin__live-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; font-size: 0.93rem; }
+.dot { width: 9px; height: 9px; border-radius: 99px; background: var(--line-strong); flex: none; }
+.dot.is-on { background: var(--accent); }
+.admin__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.ranking { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.85rem; }
+.ranking li { display: grid; gap: 0.3rem; }
+.ranking__top { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.93rem; }
+.ranking__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin__journal { margin-top: 2.5rem; }
+.admin__journal-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.admin__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.admin__label { max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 820px) { .admin__kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .admin__grid { grid-template-columns: 1fr; } }
+
+/* Médias */
+.media__filter { margin-bottom: 1.5rem; flex-wrap: wrap; }
+.media__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.media__card { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; height: 100%; width: 100%; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); overflow: hidden; transition: border-color 0.18s var(--ease); }
+.media__card:hover { border-color: var(--ink); }
+.media__card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.media__thumb { position: relative; display: block; aspect-ratio: 16 / 9; background: var(--sunk); border-bottom: 1px solid var(--line); }
+.media__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.media__play { position: absolute; left: 12px; bottom: 12px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: #fff; }
+.media__play svg { fill: currentColor; stroke: none; margin-left: 2px; }
+.media__meta { display: grid; gap: 0.35rem; padding: 1rem 1.1rem 1.2rem; }
+.media__title { font-family: var(--display); font-weight: 600; font-size: 1.1rem; letter-spacing: -0.01em; }
+.modal--media { width: min(960px, 100% - 2rem); }
+.media__stage { border-radius: var(--r-sm); overflow: hidden; border: 1px solid var(--line); background: var(--paper); }
+.media__stage video, .media__stage img { display: block; width: 100%; height: auto; }
+.media__caption { margin: 1rem 0 0.5rem; color: var(--muted); }

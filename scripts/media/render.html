@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#f4f3ef}</style></head>
+<body><canvas id="c" width="1280" height="720"></canvas>
+<script type="module">
+import { SCENES, frame } from './scenes.js'
+const cv = document.getElementById('c'), g = cv.getContext('2d')
+const blobToB64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(b) })
+window.ready = document.fonts.ready.then(() => Promise.all(['600 20px "Inter Tight"', '500 20px Inter', '700 20px Inter', '400 20px "JetBrains Mono"'].map(f => document.fonts.load(f))))
+window.count = SCENES.length
+window.still = async (n, p = 1, still = true) => { frame(g, SCENES[n], p, { still, n }); return blobToB64(await new Promise(r => cv.toBlob(r, 'image/png'))) }
+// Vidéo : 6,5 s d'animation puis 1,5 s sur l'état final, à 30 i/s.
+window.video = n => new Promise(resolve => {
+  const rec = new MediaRecorder(cv.captureStream(30), { mimeType: 'video/webm;codecs=vp9', videoBitsPerSecond: 1_200_000 })
+  const chunks = []; rec.ondataavailable = e => chunks.push(e.data)
+  rec.onstop = async () => resolve(await blobToB64(new Blob(chunks, { type: 'video/webm' })))
+  const t0 = performance.now(), ANIM = 6500, TOTAL = 8000
+  rec.start(250)
+  const tick = () => {
+    const t = performance.now() - t0
+    frame(g, SCENES[n], Math.min(1, t / ANIM), { n })
+    if (t < TOTAL) requestAnimationFrame(tick); else rec.stop()
+  }
+  tick()
+})
+</script></body></html>

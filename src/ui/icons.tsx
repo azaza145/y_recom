@@ -34,3 +34,6 @@ export const IconExternal = base(<><path d="M15 3h6v6M10 14 21 3" /><path d="M18
 
 export const KindIcon = ({ kind }: { kind: 'cours' | 'atelier' | 'lab' | 'projet' }) =>
   kind === 'cours' ? <IconBook /> : kind === 'atelier' ? <IconCode /> : kind === 'lab' ? <IconFlask /> : <IconTrophy />
+export const IconImage = base(<><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-5-5L5 21" /></>)
+export const IconChart = base(<><path d="M3 3v18h18" /><path d="M8 17V11M13 17V7M18 17v-4" /></>)
+export const IconPlay = base(<path d="M7 4v16l13-8Z" />)

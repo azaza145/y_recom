@@ -24,6 +24,9 @@ const LEGACY_PROFILE = 'recsys-lab:user:v1'
 export const profileKey = (id: string) => `recsys-lab:user:v1:${id}`
 
 export const DEMO = { name: 'Compte démo', email: 'demo@recsys.lab', password: 'demo-recsys-lab' }
+/** Compte administrateur de démonstration : seul à voir le panneau #admin (contrôle côté client uniquement). */
+export const ADMIN = { name: 'Admin démo', email: 'admin@recsys.lab', password: 'admin-recsys-lab' }
+export const isAdmin = (s: Session | null) => s?.email === ADMIN.email
 
 const read = <T,>(key: string, fallback: T): T => {
   try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) as T : fallback } catch { return fallback }
@@ -79,6 +82,11 @@ export async function demoSignIn(): Promise<Session> {
   const session = exists ? await signIn(DEMO.email, DEMO.password) : await signUp(DEMO.name, DEMO.email, DEMO.password)
   if (!exists) write(profileKey(session.id), { interests: 'css flexbox, responsive layout, accessibility', favorites: ['workshop-flexbox-photo-gallery'], useful: ['lecture-working-with-css-flexbox'], notUseful: [], seen: ['workshop-cat-photo-app'] })
   return session
+}
+
+export async function adminDemoSignIn(): Promise<Session> {
+  const exists = read<Account[]>(ACCOUNTS, []).some(a => a.email === ADMIN.email)
+  return exists ? signIn(ADMIN.email, ADMIN.password) : signUp(ADMIN.name, ADMIN.email, ADMIN.password)
 }
 
 export function useSession() {

@@ -8,15 +8,21 @@ import { Catalogue } from './pages/Catalogue'
 import { Lab } from './pages/Lab'
 import { ResourceModal } from './ui/ResourceModal'
 import { Auth } from './pages/Auth'
-import { useSession, type Session } from './auth'
-import { IconFlask, IconGrid, IconLogo, IconLogout, IconSparkles } from './ui/icons'
+import { Admin } from './pages/Admin'
+import { Media } from './pages/Media'
+import { useTimeTracker } from './ui/useTimeTracker'
+import { isAdmin, useSession, type Session } from './auth'
+import { IconChart, IconFlask, IconGrid, IconLogo, IconLogout, IconSparkles, IconVideo } from './ui/icons'
 import './styles.css'
 
 const NAV = [
   { route: 'pour-vous', label: 'Pour vous', icon: IconSparkles },
   { route: 'catalogue', label: 'Catalogue', icon: IconGrid },
   { route: 'lab', label: 'Laboratoire', icon: IconFlask },
+  { route: 'medias', label: 'Médias', icon: IconVideo },
 ]
+const ADMIN_NAV = { route: 'admin', label: 'Admin', icon: IconChart }
+const PAGE_LABEL: Record<string, string> = { '': 'Accueil', 'pour-vous': 'Pour vous', catalogue: 'Catalogue', lab: 'Laboratoire', medias: 'Médias', admin: 'Admin' }
 
 function SiteFooter({ onReset }: { onReset?: () => void }) {
   return (
@@ -56,7 +62,7 @@ function SiteFooter({ onReset }: { onReset?: () => void }) {
   )
 }
 
-const PROTECTED = new Set(NAV.map(n => n.route))
+const PROTECTED = new Set([...NAV.map(n => n.route), 'admin'])
 
 function App() {
   const { session, login, logout } = useSession()
@@ -79,7 +85,7 @@ function App() {
           <a href="#" className="brand" aria-label="Recsys Lab, accueil"><IconLogo />Recsys Lab</a>
           <nav aria-label="Navigation principale">
             <ul className="nav">
-              {NAV.map(({ route: r, label, icon: Icon }) => (
+              {(isAdmin(session) ? [...NAV, ADMIN_NAV] : NAV).map(({ route: r, label, icon: Icon }) => (
                 <li key={r}>
                   <a href={`#${r}`} className={route === r ? 'is-on' : ''} aria-current={route === r ? 'page' : undefined}>
                     <Icon /><span>{label}</span>
@@ -115,19 +121,34 @@ function Workspace({ session, route, go }: { session: Session; route: string; go
   const api = useUser(session.id)
   const [opened, setOpened] = useState<Resource | null>(null)
   const open = (r: Resource) => setOpened(r)
+  const who = { id: session.id, name: session.name }
+  const page = PAGE_LABEL[route] ?? 'Accueil'
+  // Le temps passé sur le panneau admin n'est pas compté comme une interaction.
+  useTimeTracker(who, 'page', route || 'accueil', page, route !== 'admin')
   return (
     <>
       <main id="main">
         {route === 'pour-vous' ? <ForYou api={api} open={open} />
           : route === 'catalogue' ? <Catalogue api={api} open={open} />
           : route === 'lab' ? <Lab api={api} open={open} />
+          : route === 'medias' ? <Media who={who} />
+          : route === 'admin' ? (isAdmin(session) ? <Admin /> : <AdminOnly />)
           : <Home go={go} />}
       </main>
 
       <SiteFooter onReset={api.reset} />
 
-      {opened && <ResourceModal key={opened.id} resource={opened} api={api} onClose={() => setOpened(null)} />}
+      {opened && <ResourceModal key={opened.id} resource={opened} api={api} who={who} onClose={() => setOpened(null)} />}
     </>
+  )
+}
+
+function AdminOnly() {
+  return (
+    <div className="container page">
+      <h1 className="h1">Accès réservé</h1>
+      <p className="section__lead">Le panneau de suivi est réservé à l’administrateur. Déconnectez-vous puis choisissez « Ouvrir le panneau admin » sur la page de connexion.</p>
+    </div>
   )
 }
 

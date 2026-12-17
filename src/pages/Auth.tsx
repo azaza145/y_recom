@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { AuthError, demoSignIn, signIn, signUp, type Session } from '../auth'
+import { AuthError, adminDemoSignIn, demoSignIn, signIn, signUp, type Session } from '../auth'
 import { IconArrowRight, IconCheck, IconEye, IconEyeOff, IconLogo } from '../ui/icons'
 
 type Mode = 'login' | 'signup'
@@ -18,12 +18,12 @@ export function Auth({ onAuth, initialMode = 'login' }: { onAuth: (s: Session) =
   const [password, setPassword] = useState('')
   const [show, setShow] = useState(false)
   const [errors, setErrors] = useState<Errors>({})
-  const [busy, setBusy] = useState<'form' | 'demo' | null>(null)
+  const [busy, setBusy] = useState<'form' | 'demo' | 'admin' | null>(null)
   const signup = mode === 'signup'
 
   const switchMode = (m: Mode) => { setMode(m); setErrors({}) }
 
-  async function run(kind: 'form' | 'demo', fn: () => Promise<Session>) {
+  async function run(kind: 'form' | 'demo' | 'admin', fn: () => Promise<Session>) {
     setBusy(kind); setErrors({})
     try {
       onAuth(await fn())
@@ -110,6 +110,9 @@ export function Auth({ onAuth, initialMode = 'login' }: { onAuth: (s: Session) =
           <div className="divider"><span>ou</span></div>
           <button type="button" className="btn btn--ghost auth__demo" disabled={!!busy} aria-busy={busy === 'demo'} onClick={() => run('demo', demoSignIn)}>
             {busy === 'demo' ? 'Patientez…' : 'Essayer avec le compte de démonstration'}
+          </button>
+          <button type="button" className="link-btn auth__admin" disabled={!!busy} aria-busy={busy === 'admin'} onClick={() => run('admin', adminDemoSignIn)}>
+            {busy === 'admin' ? 'Patientez…' : 'Ouvrir le panneau admin (compte de démonstration)'}
           </button>
 
           <p className="hint">
