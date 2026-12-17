@@ -116,6 +116,7 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
   font-weight: 600; transition: transform 0.15s var(--ease), background-color 0.2s var(--ease), border-color 0.2s var(--ease);
 }
 .btn:active:not(:disabled) { transform: scale(0.97); }
+a.btn { text-decoration: none; }
 .btn--primary { background: var(--color-primary); color: #fff; }
 .btn--primary:hover:not(:disabled) { background: #7c4dee; }
 .btn--ghost { background: rgba(255, 255, 255, 0.04); border-color: var(--color-border); }
@@ -235,13 +236,15 @@ input[type='range'] { width: 100%; accent-color: var(--color-primary); min-heigh
 .rcard { height: 100%; padding: 1.3rem !important; display: flex; flex-direction: column; gap: 0.6rem; }
 .rcard__top { display: flex; align-items: center; gap: 0.6rem; }
 .rcard__title { font-size: 1.08rem; margin: 0; }
-.rcard__desc { color: var(--color-muted-foreground); font-size: 0.93rem; margin: 0; flex: 1; }
+.rcard__desc { color: var(--color-muted-foreground); font-size: 0.93rem; margin: 0; flex: 1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .rcard__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: var(--color-muted-foreground); }
 .kind { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 999px; }
 .kind svg { width: 14px; height: 14px; }
-.kind--video { background: rgba(99, 102, 241, 0.16); color: #c7d2fe; }
-.kind--pdf { background: rgba(236, 72, 153, 0.15); color: #fbcfe8; }
-.kind--article { background: rgba(45, 212, 191, 0.13); color: #99f6e4; }
+.kind--cours { background: rgba(99, 102, 241, 0.16); color: #c7d2fe; }
+.kind--atelier { background: rgba(45, 212, 191, 0.13); color: #99f6e4; }
+.kind--lab { background: rgba(236, 72, 153, 0.15); color: #fbcfe8; }
+.kind--projet { background: rgba(251, 191, 36, 0.14); color: #fde68a; }
+.source { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
 .rank { font-family: var(--mono); font-size: 0.85rem; color: var(--color-primary-strong); }
 .score { border-top: 1px solid var(--color-border); padding-top: 0.7rem; display: flex; flex-direction: column; gap: 0.4rem; }
 .score__row { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--color-muted-foreground); }

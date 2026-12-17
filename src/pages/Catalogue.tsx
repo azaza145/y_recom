@@ -6,7 +6,7 @@ import type { UserApi } from '../store'
 import { ResourceCard } from '../ui/ResourceCard'
 import { IconSearch } from '../ui/icons'
 
-const PAGE = 9
+const PAGE = 12
 
 export function Catalogue({ api, open }: { api: UserApi; open: (r: Resource) => void }) {
   const { user } = api
@@ -34,7 +34,7 @@ export function Catalogue({ api, open }: { api: UserApi; open: (r: Resource) => 
     <div className="container page">
       <header className="page__head">
         <h1><ShinyText text="Catalogue" color="#EDEBF5" shineColor="#C4B5FD" speed={3} /></h1>
-        <p className="section__lead">Recherche par titre ou mot-clé, filtres par thème, niveau et type.</p>
+        <p className="section__lead">Les blocs du curriculum <a href="https://www.freecodecamp.org/learn" target="_blank" rel="noreferrer">freeCodeCamp</a> : recherche par titre ou mot-clé, filtres par certification, niveau et type.</p>
       </header>
 
       <div className="filters" role="search">
@@ -43,9 +43,9 @@ export function Catalogue({ api, open }: { api: UserApi; open: (r: Resource) => 
           <span className="sr-only">Rechercher</span>
           <input type="search" placeholder="Rechercher une ressource" value={q} onChange={e => reset(() => setQ(e.target.value))} />
         </label>
-        <label className="select"><span className="sr-only">Thème</span>
+        <label className="select"><span className="sr-only">Certification</span>
           <select value={topic} onChange={e => reset(() => setTopic(e.target.value))}>
-            <option value="">Tous les thèmes</option>{TOPICS.map(t => <option key={t}>{t}</option>)}
+            <option value="">Toutes les certifications</option>{TOPICS.map(t => <option key={t}>{t}</option>)}
           </select>
         </label>
         <label className="select"><span className="sr-only">Niveau</span>

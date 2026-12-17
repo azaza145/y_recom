@@ -77,7 +77,7 @@ export async function signIn(email: string, password: string): Promise<Session> 
 export async function demoSignIn(): Promise<Session> {
   const exists = read<Account[]>(ACCOUNTS, []).some(a => a.email === DEMO.email)
   const session = exists ? await signIn(DEMO.email, DEMO.password) : await signUp(DEMO.name, DEMO.email, DEMO.password)
-  if (!exists) write(profileKey(session.id), { interests: 'tf-idf, évaluation, diversité', favorites: ['r05'], useful: ['r02'], notUseful: [], seen: ['r01', 'r02'] })
+  if (!exists) write(profileKey(session.id), { interests: 'css flexbox, responsive layout, accessibility', favorites: ['workshop-flexbox-photo-gallery'], useful: ['lecture-working-with-css-flexbox'], notUseful: [], seen: ['workshop-cat-photo-app'] })
   return session
 }
 

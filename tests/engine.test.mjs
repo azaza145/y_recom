@@ -1,7 +1,18 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { recommend, buildIndex, tokenize, mmr, diversity, DEFAULT_PARAMS } from '../src/recsys/engine.ts'
-import { RESOURCES } from '../src/data/resources.ts'
+import catalogue from '../src/data/fcc-catalogue.json' with { type: 'json' }
+
+const RESOURCES = catalogue
+const index = buildIndex(RESOURCES)
+const top = (interests, method = 'tfidf', params = DEFAULT_PARAMS, extra = {}) =>
+  recommend(method, { interests, liked: [], ...extra }, RESOURCES, params, index)
+
+test('le catalogue freeCodeCamp est chargé avec des identifiants uniques', () => {
+  assert.ok(RESOURCES.length > 300)
+  assert.equal(new Set(RESOURCES.map(r => r.id)).size, RESOURCES.length)
+  for (const r of RESOURCES) assert.ok(r.title && r.url.startsWith('https://www.freecodecamp.org/learn/'))
+})
 
 test('tokenize normalise les accents et ajoute des bigrammes', () => {
   const t = tokenize('Évaluer la Diversité')
@@ -11,44 +22,46 @@ test('tokenize normalise les accents et ajoute des bigrammes', () => {
 })
 
 test('profil vide : repli explicite sur la popularité', () => {
-  const r = recommend('tfidf', { interests: '', liked: [] }, RESOURCES)
+  const r = top('')
   assert.equal(r.used, 'popular')
   assert.equal(r.fallback, true)
-  assert.equal(r.items[0].id, 'r01')
+  const maxViews = Math.max(...RESOURCES.map(x => x.views))
+  assert.equal(RESOURCES.find(x => x.id === r.items[0].id).views, maxViews)
 })
 
-test('TF-IDF classe la ressource TF-IDF en tête pour cet intérêt', () => {
-  const r = recommend('tfidf', { interests: 'tf-idf cosinus vectorisation', liked: [] }, RESOURCES)
+test('TF-IDF met en tête un bloc sur flexbox pour cet intérêt', () => {
+  const r = top('css flexbox')
   assert.equal(r.used, 'tfidf')
-  assert.equal(r.items[0].id, 'r02')
+  assert.match(r.items[0].id, /flexbox/)
   assert.ok(r.items[0].because.length > 0)
 })
 
+test('TF-IDF trouve React pour un profil React', () => {
+  const byId = new Map(RESOURCES.map(r => [r.id, r]))
+  const items = top('react state hooks').items.map(i => byId.get(i.id))
+  assert.ok(items.every(r => /react/i.test(`${r.title} ${r.description} ${r.tags.join(' ')}`)), items.map(r => r.id).join())
+})
+
 test('aléatoire reproductible avec la même graine', () => {
-  const a = recommend('random', { interests: '', liked: [] }, RESOURCES).items.map(i => i.id)
-  const b = recommend('random', { interests: '', liked: [] }, RESOURCES).items.map(i => i.id)
-  assert.deepEqual(a, b)
+  assert.deepEqual(top('', 'random').items.map(i => i.id), top('', 'random').items.map(i => i.id))
 })
 
 test('MMR avec λ=1 conserve l’ordre de pertinence', () => {
-  const index = buildIndex(RESOURCES)
-  const profile = { interests: 'collaboratif évaluation diversité', liked: [] }
-  const base = recommend('tfidf', profile, RESOURCES, { ...DEFAULT_PARAMS, k: 6 }, index).items.map(i => i.id)
-  const m = recommend('tfidf_mmr', profile, RESOURCES, { ...DEFAULT_PARAMS, k: 6, lambda: 1, pool: 18 }, index).items.map(i => i.id)
+  const base = top('javascript arrays', 'tfidf').items.map(i => i.id)
+  const m = top('javascript arrays', 'tfidf_mmr', { ...DEFAULT_PARAMS, lambda: 1, pool: 50 }).items.map(i => i.id)
   assert.deepEqual(m, base)
 })
 
 test('MMR avec λ faible augmente la diversité', () => {
-  const index = buildIndex(RESOURCES)
-  const profile = { interests: 'recommandation collaboratif contenu', liked: [] }
-  const rel = recommend('tfidf_mmr', profile, RESOURCES, { ...DEFAULT_PARAMS, lambda: 1, pool: 18 }, index).items.map(i => i.id)
-  const div = recommend('tfidf_mmr', profile, RESOURCES, { ...DEFAULT_PARAMS, lambda: 0.3, pool: 18 }, index).items.map(i => i.id)
+  const rel = top('javascript arrays', 'tfidf_mmr', { ...DEFAULT_PARAMS, lambda: 1, pool: 50 }).items.map(i => i.id)
+  const div = top('javascript arrays', 'tfidf_mmr', { ...DEFAULT_PARAMS, lambda: 0.3, pool: 50 }).items.map(i => i.id)
   assert.ok(diversity(div, index) >= diversity(rel, index))
 })
 
 test('les ressources exclues ne sont pas recommandées', () => {
-  const r = recommend('hybrid_mmr', { interests: 'tf-idf', liked: [], exclude: ['r02'] }, RESOURCES)
-  assert.ok(!r.items.some(i => i.id === 'r02'))
+  const first = top('css flexbox').items[0].id
+  const r = top('css flexbox', 'hybrid_mmr', DEFAULT_PARAMS, { exclude: [first] })
+  assert.ok(!r.items.some(i => i.id === first))
 })
 
 test('mmr ne dépasse pas k', () => {
@@ -57,6 +70,7 @@ test('mmr ne dépasse pas k', () => {
 })
 
 test('les explications ne répètent pas les mots d’un bigramme', () => {
-  const r = recommend('tfidf', { interests: 'tf-idf', liked: [] }, RESOURCES)
-  assert.deepEqual(r.items[0].because, ['tf idf'])
+  const because = top('css flexbox').items[0].because
+  assert.ok(because.includes('css flexbox'), because.join())
+  assert.ok(!because.includes('flexbox') && !because.includes('css'))
 })

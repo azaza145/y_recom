@@ -83,7 +83,7 @@ function Workspace({ session, route, go }: { session: Session; route: string; go
       </main>
 
       <footer className="footer container">
-        <p>Recsys Lab : démonstration pédagogique inspirée de « Learning Recsys Lab ». Données synthétiques, comptes et profils conservés uniquement dans ce navigateur.</p>
+        <p>Recsys Lab : démonstration inspirée de « Learning Recsys Lab ». Catalogue : curriculum freeCodeCamp (BSD-3-Clause), durées et popularité estimées. Comptes et profils conservés uniquement dans ce navigateur.</p>
         <ResetButton onReset={api.reset} />
       </footer>
 

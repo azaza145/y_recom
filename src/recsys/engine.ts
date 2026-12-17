@@ -178,7 +178,7 @@ export function mmr(candidates: Ranked[], k: number, lambda: number, sim: (a: st
 }
 
 export const METHODS: { id: MethodId; name: string; family: string; short: string }[] = [
-  { id: 'popular', name: 'Popularité', family: 'Références', short: 'Les ressources les plus consultées, identiques pour tous.' },
+  { id: 'popular', name: 'Popularité', family: 'Références', short: 'Les blocs les plus suivis (popularité estimée), identiques pour tous.' },
   { id: 'random', name: 'Aléatoire (graine)', family: 'Références', short: 'Tirage reproductible : la ligne de base à battre.' },
   { id: 'tfidf', name: 'TF-IDF', family: 'Basés sur le contenu', short: 'Similarité cosinus entre votre profil et le texte des ressources.' },
   { id: 'tfidf_mmr', name: 'TF-IDF + MMR', family: 'Basés sur le contenu', short: 'Candidats TF-IDF, puis réordonnancement pour la diversité.' },

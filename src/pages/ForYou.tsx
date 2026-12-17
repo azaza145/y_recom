@@ -7,7 +7,7 @@ import { likedIds, type UserApi } from '../store'
 import { ResourceCard } from '../ui/ResourceCard'
 import { IconInfo, IconRefresh } from '../ui/icons'
 
-const SUGGESTIONS = ['tf-idf', 'collaboratif', 'diversité', 'évaluation', 'embeddings', 'vidéo', 'python', 'démarrage à froid', 'expérience']
+const SUGGESTIONS = ['html forms', 'css flexbox', 'accessibility', 'javascript arrays', 'react', 'python', 'sql', 'node express', 'data visualization']
 export const INDEX = buildIndex(RESOURCES)
 
 export function ParamControls({ method, params, setParams }: { method: MethodId; params: Params; setParams: (p: Params) => void }) {
@@ -24,7 +24,7 @@ export function ParamControls({ method, params, setParams }: { method: MethodId;
     <div className="params">
       {slider('k', 'K résultats', 1, 12, 1, 'Nombre de ressources affichées.')}
       {usesMmr && slider('lambda', 'λ MMR', 0, 1, 0.05, 'Plus λ est haut, plus la pertinence prime sur la diversité.')}
-      {usesMmr && slider('pool', 'Vivier de candidats', 1, RESOURCES.length, 1, 'MMR travaille dans ces meilleurs candidats.')}
+      {usesMmr && slider('pool', 'Vivier de candidats', 1, 100, 1, 'MMR travaille dans ces meilleurs candidats.')}
       {method === 'hybrid_mmr' && slider('alpha', 'α contenu', 0, 1, 0.05, 'α=1 : contenu seul ; α=0 : popularité seule.')}
       {method === 'random' && slider('seed', 'Graine', 1, 100, 1, 'Même graine, même tirage.')}
     </div>
@@ -61,9 +61,9 @@ export function ForYou({ api, open }: { api: UserApi; open: (r: Resource) => voi
         <aside className="panel" aria-label="Profil et réglages">
           <label className="field">
             <span className="field__label">Vos centres d’intérêt</span>
-            <textarea rows={3} value={user.interests} placeholder="ex. tf-idf, évaluation, diversité"
+            <textarea rows={3} value={user.interests} placeholder="ex. css grid, react hooks, sql"
               onChange={e => api.setInterests(e.target.value)} aria-describedby="interests-help" />
-            <span className="field__help" id="interests-help">Séparés par des virgules. {liked.length > 0 && `${liked.length} ressource(s) aimée(s) enrichissent aussi le profil.`}</span>
+            <span className="field__help" id="interests-help">Séparés par des virgules, en anglais comme le contenu freeCodeCamp. {liked.length > 0 && `${liked.length} ressource(s) aimée(s) enrichissent aussi le profil.`}</span>
           </label>
           <div className="suggest" role="group" aria-label="Suggestions d’intérêts">
             {SUGGESTIONS.map(s => <button key={s} className="chip chip--btn" onClick={() => addInterest(s)}>+ {s}</button>)}

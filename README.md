@@ -1,6 +1,6 @@
 # Recsys Lab
 
-Site de démonstration pour explorer des ressources d'apprentissage et **comparer des algorithmes de recommandation**,
+Site de démonstration pour explorer le curriculum [freeCodeCamp](https://github.com/freeCodeCamp/freeCodeCamp) et **comparer des algorithmes de recommandation**,
 inspiré du MVP [Learning Recsys Lab](https://github.com/MDSBD/sysrecomandation).
 
 - **Pour vous** : profil d'intérêts, choix de la méthode (Popularité, Aléatoire, TF-IDF, TF-IDF + MMR, Hybride + MMR),
@@ -28,7 +28,8 @@ npm run build
 |---|---|
 | `src/recsys/engine.ts` | Moteur sans dépendance : tokenisation, TF-IDF (uni/bigrammes, TF sous-linéaire, L2), MMR, fusion hybride, métriques |
 | `src/auth.ts`, `src/pages/Auth.tsx` | Comptes locaux, session, page de connexion et d'inscription |
-| `src/data/resources.ts` | Catalogue synthétique (18 ressources) |
+| `src/data/fcc-catalogue.json` | 464 blocs (cours, ateliers, labs, projets) de 9 certifications freeCodeCamp, générés par `scripts/import_fcc.py` |
+| `src/data/resources.ts` | Types et accès au catalogue |
 | `src/pages/` | Accueil, Pour vous, Catalogue, Laboratoire |
 | `src/components/reactbits/` | Composants [React Bits](https://github.com/DavidHDev/react-bits) (TS + CSS) : Aurora, BlurText, RotatingText, GradientText, ShinyText, SpotlightCard, StarBorder, CountUp, AnimatedContent |
 | `.claude/skills/ui-ux-pro-max/` | Skill [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), installé au niveau du projet pour Claude Code |
@@ -49,4 +50,13 @@ Recherche manuelle :
 python3 .claude/skills/ui-ux-pro-max/scripts/search.py "dashboard metrics table" --domain ux
 ```
 
-Les données affichées sont synthétiques : elles servent à tester les traitements, pas à prouver la qualité pédagogique.
+## Mettre à jour le catalogue freeCodeCamp
+
+```sh
+git clone --depth 1 --filter=blob:none --sparse https://github.com/freeCodeCamp/freeCodeCamp /tmp/fcc
+git -C /tmp/fcc sparse-checkout set curriculum/structure client/i18n/locales/english
+python3 scripts/import_fcc.py /tmp/fcc src/data/fcc-catalogue.json
+```
+
+Titres et descriptions viennent du curriculum freeCodeCamp (licence BSD-3-Clause), en anglais. freeCodeCamp ne publie pas d'audience par bloc :
+la popularité est **estimée** (décroissante le long du parcours) et les durées sont estimées à partir du nombre d'étapes.

@@ -40,7 +40,7 @@ export function ResourceCard({ resource: r, rank, score, mmr, because, favorite,
         <span aria-hidden="true">·</span>
         <span>{r.level}</span>
         <span aria-hidden="true">·</span>
-        <span className="with-icon"><IconClock width={14} height={14} />{r.duration} min</span>
+        <span className="with-icon"><IconClock width={14} height={14} />≈ {r.duration} min</span>
         {seen && <span className="chip chip--seen">Consulté</span>}
       </div>
 

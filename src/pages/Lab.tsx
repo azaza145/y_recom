@@ -8,7 +8,7 @@ import { INDEX, ParamControls } from './ForYou'
 
 const DOCS: Record<MethodId, { steps: string[]; formula: string; limits: string }> = {
   popular: {
-    steps: ['Compter les consultations de chaque ressource.', 'Normaliser par le maximum.', 'Trier par ordre décroissant.'],
+    steps: ['Estimer l’audience de chaque bloc (décroissante le long du parcours freeCodeCamp).', 'Normaliser par le maximum.', 'Trier par ordre décroissant.'],
     formula: 'score(i) = vues(i) / max vues',
     limits: 'Identique pour tous ; renforce le biais de popularité et ignore la longue traîne.',
   },

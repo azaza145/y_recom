@@ -39,7 +39,7 @@ export function Home({ go }: { go: (r: string) => void }) {
             </span>
           </h1>
           <p className="hero__lead">
-            Consultez un catalogue de vidéos, PDF et articles sur les systèmes de recommandation, puis observez
+            Parcourez les cours, ateliers et labs du curriculum freeCodeCamp, puis observez
             en direct comment <GradientText colors={['#A78BFA', '#F472B6', '#818CF8']} animationSpeed={6} className="inline-gradient">TF-IDF, MMR et la fusion hybride</GradientText> construisent votre liste.
           </p>
           <div className="hero__cta">
@@ -54,9 +54,9 @@ export function Home({ go }: { go: (r: string) => void }) {
       <section className="container stats" aria-label="Chiffres clés">
         {[
           { to: RESOURCES.length, label: 'ressources dans le catalogue' },
-          { to: TOPICS.length, label: 'thèmes couverts' },
+          { to: TOPICS.length, label: 'certifications freeCodeCamp' },
           { to: METHODS.length, label: 'algorithmes comparables' },
-          { to: RESOURCES.reduce((s, r) => s + r.duration, 0), label: 'minutes de contenu', suffix: '' },
+          { to: RESOURCES.reduce((s, r) => s + r.steps, 0), label: 'étapes d’exercices' },
         ].map(s => (
           <div className="stat" key={s.label}>
             <CountUp to={s.to} duration={1.6} className="stat__num" trigger="view" />
@@ -68,7 +68,7 @@ export function Home({ go }: { go: (r: string) => void }) {
       <section className="container section">
         <AnimatedContent distance={40} duration={0.8} trigger="scroll">
           <h2 className="section__title">Comment ça marche</h2>
-          <p className="section__lead">Le parcours reprend celui du MVP « Learning Recsys Lab » : profil, consultation, retours, puis comparaison des modèles.</p>
+          <p className="section__lead">Le parcours reprend celui du MVP « Learning Recsys Lab » : profil, consultation, retours, puis comparaison des modèles. Le catalogue vient du curriculum open source de freeCodeCamp.</p>
         </AnimatedContent>
         <div className="steps">
           {STEPS.map((s, i) => (

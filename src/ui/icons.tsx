@@ -27,5 +27,10 @@ export const IconEyeOff = base(<><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 
 export const IconLogout = base(<><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5M21 12H9" /></>)
 export const IconLogo = base(<><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" /><path d="M8.3 11 15.7 7M8.3 13l7.4 4" /></>)
 
-export const KindIcon = ({ kind }: { kind: 'video' | 'pdf' | 'article' }) =>
-  kind === 'video' ? <IconVideo /> : kind === 'pdf' ? <IconFile /> : <IconArticle />
+export const IconBook = base(<><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H20v-5" /></>)
+export const IconCode = base(<><path d="m16 18 6-6-6-6M8 6l-6 6 6 6" /></>)
+export const IconTrophy = base(<><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z" /><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" /></>)
+export const IconExternal = base(<><path d="M15 3h6v6M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></>)
+
+export const KindIcon = ({ kind }: { kind: 'cours' | 'atelier' | 'lab' | 'projet' }) =>
+  kind === 'cours' ? <IconBook /> : kind === 'atelier' ? <IconCode /> : kind === 'lab' ? <IconFlask /> : <IconTrophy />

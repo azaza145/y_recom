@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { KIND_LABEL, type Resource } from '../data/resources'
 import type { UserApi } from '../store'
-import { IconCheck, IconClock, IconHeart, IconThumbDown, IconThumbUp, IconX, KindIcon } from './icons'
+import { IconCheck, IconClock, IconExternal, IconHeart, IconThumbDown, IconThumbUp, IconX, KindIcon } from './icons'
 
 export function ResourceModal({ resource: r, api, onClose }: { resource: Resource; api: UserApi; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -21,14 +21,17 @@ export function ResourceModal({ resource: r, api, onClose }: { resource: Resourc
         <button className="icon-btn modal__close" onClick={() => ref.current?.close()} aria-label="Fermer"><IconX /></button>
         <span className={`kind kind--${r.kind}`}><KindIcon kind={r.kind} />{KIND_LABEL[r.kind]}</span>
         <h2 id="modal-title">{r.title}</h2>
-        <p className="muted">{r.topic} · {r.level} · <span className="with-icon"><IconClock width={14} height={14} />{r.duration} min</span></p>
+        <p className="muted">{r.topic} · {r.level} · <span className="with-icon"><IconClock width={14} height={14} />≈ {r.duration} min</span></p>
         <p>{r.description}</p>
         <div className="tags">{r.tags.map(t => <span key={t} className="chip">{t}</span>)}</div>
 
-        <div className="placeholder-media" aria-hidden="true"><KindIcon kind={r.kind} /><span>Aperçu du média de démonstration</span></div>
+        <div className="source">
+          <a className="btn btn--primary" href={r.url} target="_blank" rel="noreferrer"><IconExternal />Ouvrir sur freeCodeCamp</a>
+          <span className="muted">{r.steps} étape{r.steps > 1 ? 's' : ''} · certification {r.topic}</span>
+        </div>
 
         <div className="modal__actions">
-          <button className={`btn ${seen ? 'btn--ghost' : 'btn--primary'}`} onClick={() => api.markSeen(r.id)} disabled={seen}>
+          <button className="btn btn--ghost" onClick={() => api.markSeen(r.id)} disabled={seen}>
             <IconCheck />{seen ? 'Consulté' : 'Marquer comme consulté'}
           </button>
           <button className={`btn btn--ghost ${fav ? 'is-on' : ''}`} aria-pressed={fav} onClick={() => api.toggleFavorite(r.id)}>
