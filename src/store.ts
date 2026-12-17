@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { profileKey } from './auth'
 
 export interface UserState {
   interests: string
@@ -8,12 +9,11 @@ export interface UserState {
   seen: string[]
 }
 
-const KEY = 'recsys-lab:user:v1'
 const EMPTY: UserState = { interests: '', favorites: [], useful: [], notUseful: [], seen: [] }
 
-function load(): UserState {
+function load(key: string): UserState {
   try {
-    const raw = localStorage.getItem(KEY)
+    const raw = localStorage.getItem(key)
     return raw ? { ...EMPTY, ...JSON.parse(raw) } : EMPTY
   } catch {
     return EMPTY
@@ -26,12 +26,13 @@ const toggle = (list: string[], id: string, on?: boolean) => {
   return want ? (has ? list : [...list, id]) : list.filter(x => x !== id)
 }
 
-/** Profil local : intérêts, favoris et retours explicites, conservés dans le navigateur. */
-export function useUser() {
-  const [user, setUser] = useState<UserState>(load)
+/** Profil du compte connecté : intérêts, favoris et retours explicites, conservés dans le navigateur. */
+export function useUser(userId: string) {
+  const key = profileKey(userId)
+  const [user, setUser] = useState<UserState>(() => load(key))
   useEffect(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(user)) } catch { /* stockage indisponible */ }
-  }, [user])
+    try { localStorage.setItem(key, JSON.stringify(user)) } catch { /* stockage indisponible */ }
+  }, [key, user])
 
   const setInterests = useCallback((interests: string) => setUser(u => ({ ...u, interests })), [])
   const toggleFavorite = useCallback((id: string) => setUser(u => ({ ...u, favorites: toggle(u.favorites, id) })), [])

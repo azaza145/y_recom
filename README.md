@@ -9,6 +9,7 @@ inspiré du MVP [Learning Recsys Lab](https://github.com/MDSBD/sysrecomandation)
 - **Catalogue** : recherche, filtres thème / niveau / type, favoris, pagination.
 - **Laboratoire** : fiches de méthode (étapes, formule, limites) et comparaison côte à côte avec redondance,
   nouveauté, thèmes couverts et temps de calcul.
+- **Connexion / inscription** : comptes locaux (mot de passe haché SHA-256 avec sel, jamais en clair), un profil séparé par compte et un compte de démonstration. Sans serveur, ce n'est pas une authentification sécurisée : un vrai déploiement passera par une API.
 - Les favoris et les ressources jugées utiles enrichissent le profil ; « pas utile » exclut la ressource.
   Tout est conservé dans le navigateur (localStorage), sans serveur.
 
@@ -26,6 +27,7 @@ npm run build
 | Chemin | Rôle |
 |---|---|
 | `src/recsys/engine.ts` | Moteur sans dépendance : tokenisation, TF-IDF (uni/bigrammes, TF sous-linéaire, L2), MMR, fusion hybride, métriques |
+| `src/auth.ts`, `src/pages/Auth.tsx` | Comptes locaux, session, page de connexion et d'inscription |
 | `src/data/resources.ts` | Catalogue synthétique (18 ressources) |
 | `src/pages/` | Accueil, Pour vous, Catalogue, Laboratoire |
 | `src/components/reactbits/` | Composants [React Bits](https://github.com/DavidHDev/react-bits) (TS + CSS) : Aurora, BlurText, RotatingText, GradientText, ShinyText, SpotlightCard, StarBorder, CountUp, AnimatedContent |

@@ -1,4 +1,4 @@
-import { StrictMode, useState } from 'react'
+import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Resource } from './data/resources'
 import { useHashRoute, useUser } from './store'
@@ -7,7 +7,9 @@ import { ForYou } from './pages/ForYou'
 import { Catalogue } from './pages/Catalogue'
 import { Lab } from './pages/Lab'
 import { ResourceModal } from './ui/ResourceModal'
-import { IconFlask, IconGrid, IconLogo, IconSparkles } from './ui/icons'
+import { Auth } from './pages/Auth'
+import { useSession, type Session } from './auth'
+import { IconFlask, IconGrid, IconLogo, IconLogout, IconSparkles } from './ui/icons'
 import './styles.css'
 
 const NAV = [
@@ -16,11 +18,19 @@ const NAV = [
   { route: 'lab', label: 'Laboratoire', icon: IconFlask },
 ]
 
+const PROTECTED = new Set(NAV.map(n => n.route))
+
 function App() {
-  const api = useUser()
+  const { session, login, logout } = useSession()
   const [route, go] = useHashRoute()
-  const [opened, setOpened] = useState<Resource | null>(null)
-  const open = (r: Resource) => setOpened(r)
+  const [next, setNext] = useState('pour-vous')
+
+  // Pages personnelles : sans session, on affiche la connexion puis on revient à la page demandée.
+  const needsAuth = !session && (PROTECTED.has(route) || route === 'connexion' || route === 'inscription')
+  const onAuth = (s: Session) => { login(s); go(PROTECTED.has(route) ? route : next) }
+  // Mémorise la page protégée demandée (seulement quand l'adresse change, pas à la déconnexion).
+  useEffect(() => { if (!session && PROTECTED.has(route)) setNext(route) }, [route]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (session && (route === 'connexion' || route === 'inscription')) go(next) }, [session, route]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>
@@ -37,11 +47,34 @@ function App() {
                   </a>
                 </li>
               ))}
+              {session ? (
+                <li className="account">
+                  <span className="avatar" aria-hidden="true">{session.name.slice(0, 1).toUpperCase()}</span>
+                  <span className="account__name">{session.name}</span>
+                  <button className="icon-btn" onClick={() => { logout(); setNext('pour-vous'); go('') }} aria-label={`Se déconnecter (${session.email})`}><IconLogout /></button>
+                </li>
+              ) : (
+                <li><a href="#connexion" className={`nav__cta ${needsAuth ? 'is-on' : ''}`}>Connexion</a></li>
+              )}
             </ul>
           </nav>
         </div>
       </header>
 
+      {needsAuth
+        ? <main id="main"><Auth key={route} onAuth={onAuth} initialMode={route === 'inscription' ? 'signup' : 'login'} /></main>
+        : session ? <Workspace key={session.id} session={session} route={route} go={go} />
+        : <main id="main"><Home go={go} /></main>}
+    </>
+  )
+}
+
+function Workspace({ session, route, go }: { session: Session; route: string; go: (r: string) => void }) {
+  const api = useUser(session.id)
+  const [opened, setOpened] = useState<Resource | null>(null)
+  const open = (r: Resource) => setOpened(r)
+  return (
+    <>
       <main id="main">
         {route === 'pour-vous' ? <ForYou api={api} open={open} />
           : route === 'catalogue' ? <Catalogue api={api} open={open} />
@@ -50,7 +83,7 @@ function App() {
       </main>
 
       <footer className="footer container">
-        <p>Recsys Lab : démonstration pédagogique inspirée de « Learning Recsys Lab ». Données synthétiques, profil conservé uniquement dans ce navigateur.</p>
+        <p>Recsys Lab : démonstration pédagogique inspirée de « Learning Recsys Lab ». Données synthétiques, comptes et profils conservés uniquement dans ce navigateur.</p>
         <ResetButton onReset={api.reset} />
       </footer>
 

@@ -69,6 +69,46 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .nav a.is-on { color: var(--color-foreground); background: rgba(139, 92, 246, 0.18); }
 @media (max-width: 640px) { .nav a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .nav a { padding: 0 0.75rem; } }
 
+/* Account */
+.account { display: flex; align-items: center; gap: 0.5rem; margin-left: 0.5rem; padding-left: 0.75rem; border-left: 1px solid var(--color-border); }
+.account .icon-btn { margin: 0; }
+.avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; font-weight: 700; font-size: 0.9rem; color: #fff; background: linear-gradient(135deg, var(--color-secondary), var(--color-accent)); }
+.account__name { font-weight: 500; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brand, .nav a { white-space: nowrap; }
+.nav .nav__cta { color: #fff; background: var(--color-primary); }
+.nav .nav__cta:hover, .nav .nav__cta.is-on { background: #7c4dee; color: #fff; }
+@media (max-width: 640px) { .nav .nav__cta { padding: 0 0.8rem; font-size: 0.9rem; } .nav a { padding: 0 0.6rem; } .brand { font-size: 0.95rem; } .account__name { display: none; } .account { padding-left: 0.4rem; margin-left: 0.2rem; } }
+
+/* Auth */
+.auth { display: grid; grid-template-columns: 1.1fr 1fr; min-height: calc(100vh - 65px); }
+.auth__art { position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: flex-end; background: var(--color-surface); }
+.auth__art > :first-child { position: absolute; inset: 0; z-index: -1; }
+.auth__art::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(11, 10, 20, 0.1), rgba(11, 10, 20, 0.85)); }
+.auth__art-inner { padding: clamp(2rem, 5vw, 4rem); color: var(--color-foreground); }
+.auth__art-title { font-size: clamp(1.8rem, 3.2vw, 2.8rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; margin: 1rem 0 1.5rem; max-width: 18ch; }
+.perks { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; color: #dcd8ee; }
+.perks li { display: flex; gap: 0.6rem; align-items: center; }
+.perks svg { color: #a7f3d0; flex: none; }
+.auth__panel { display: grid; place-items: center; padding: 2.5rem 1.25rem; }
+.auth__card { width: min(440px, 100%); padding: 2rem !important; }
+.auth__title { font-size: 1.8rem; margin-bottom: 0.3rem; }
+.auth__tabs { display: flex; width: 100%; margin: 0.5rem 0 1.4rem; }
+.auth__tabs button { flex: 1; justify-content: center; }
+.auth__form { display: grid; gap: 1rem; }
+.auth__form input { width: 100%; padding: 0.7rem 0.85rem; min-height: 48px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-background); font-size: 16px; transition: border-color 0.2s var(--ease); }
+.auth__form input[aria-invalid='true'] { border-color: #fb7185; }
+.field__error { font-size: 0.875rem; color: #fda4af; }
+.form-error { margin: 0; padding: 0.7rem 0.9rem; border-radius: var(--radius-sm); background: rgba(251, 113, 133, 0.1); border: 1px solid rgba(251, 113, 133, 0.4); color: #fecdd3; font-size: 0.93rem; }
+.password { position: relative; }
+.password input { padding-right: 3.2rem; }
+.password .icon-btn { position: absolute; right: 2px; top: 50%; translate: 0 -50%; margin: 0; }
+.auth__submit, .auth__demo { width: 100%; }
+.divider { display: flex; align-items: center; gap: 0.8rem; margin: 1.2rem 0; color: var(--color-muted-foreground); font-size: 0.85rem; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--color-border); }
+.link-btn.accent { color: var(--color-primary-strong); font-weight: 600; }
+.small { font-size: 0.8rem; margin-top: 0.5rem; }
+@media (max-width: 900px) { .auth { grid-template-columns: 1fr; } .auth__art { min-height: 0; } .auth__art-title { font-size: 1.5rem; margin-bottom: 0; } .perks { display: none; } .auth__art-inner { padding: 1.5rem 1.25rem; } .auth__panel { padding-top: 1.25rem; } }
+
 /* Buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
