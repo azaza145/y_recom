@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { KIND_LABEL, type Resource } from '../data/resources'
 import type { UserApi } from '../store'
+import { ModelStage } from './ModelStage'
 import { IconCheck, IconClock, IconExternal, IconHeart, IconThumbDown, IconThumbUp, IconX, KindIcon } from './icons'
 
 export function ResourceModal({ resource: r, api, onClose }: { resource: Resource; api: UserApi; onClose: () => void }) {
@@ -19,6 +20,7 @@ export function ResourceModal({ resource: r, api, onClose }: { resource: Resourc
     <dialog ref={ref} className="modal" onClose={onClose} onClick={e => { if (e.target === ref.current) ref.current?.close() }} aria-labelledby="modal-title">
       <div className="modal__body">
         <button className="icon-btn modal__close" onClick={() => ref.current?.close()} aria-label="Fermer"><IconX /></button>
+        <div className="modal__model"><ModelStage kind={r.kind} size={120} /></div>
         <span className={`kind kind--${r.kind}`}><KindIcon kind={r.kind} />{KIND_LABEL[r.kind]}</span>
         <h2 id="modal-title">{r.title}</h2>
         <p className="muted">{r.topic} · {r.level} · <span className="with-icon"><IconClock width={14} height={14} />≈ {r.duration} min</span></p>

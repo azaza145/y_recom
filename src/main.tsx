@@ -36,6 +36,7 @@ function SiteFooter({ onReset }: { onReset?: () => void }) {
             <li><a href="https://www.freecodecamp.org/learn" target="_blank" rel="noreferrer">Curriculum freeCodeCamp</a></li>
             <li><a href="https://github.com/freeCodeCamp/freeCodeCamp" target="_blank" rel="noreferrer">Source (BSD-3-Clause)</a></li>
             <li>Durées et popularité estimées</li>
+            <li><a href="https://polyfork.dev" target="_blank" rel="noreferrer">Modèles 3D : Polyfork, CC BY 4.0</a></li>
           </ul>
         </div>
         <div>

@@ -39,6 +39,7 @@ npm run build
 | `src/data/resources.ts` | Types et accès au catalogue |
 | `src/pages/` | Accueil, Pour vous, Catalogue, Laboratoire |
 | `src/ui/LessonSpace.tsx` | Carte 3D interactive des leçons (MDS des similarités TF-IDF, `embed3d`) : glisser pour tourner, Ctrl + molette ou boutons pour zoomer, survol pour lire, clic pour ouvrir. Sur l'accueil, dans « Pour vous » (vue Carte 3D) et dans le Laboratoire |
+| `src/ui/ModelStage.tsx`, `src/ui/models.ts` | Objets 3D low-poly [Polyfork](https://polyfork.dev) (un par format de leçon), recolorés dans la palette du site, three.js chargé à la demande. Télécharger les GLB : `node scripts/fetch_polyfork.mjs` (icône de repli si absents). Modèles sous CC BY 4.0, crédit dans le pied de page |
 | `src/components/reactbits/` | Composants [React Bits](https://github.com/DavidHDev/react-bits) (TS + CSS) : CountUp, AnimatedContent et TiltedCard (carte 3D retournable) (d'autres sont disponibles dans le dossier) |
 | `.claude/skills/ui-ux-pro-max/` | Skill [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), installé au niveau du projet pour Claude Code |
 | `design-system/recsys-lab/` | Design system généré par le skill (MASTER.md) et l'adaptation au thème sombre |

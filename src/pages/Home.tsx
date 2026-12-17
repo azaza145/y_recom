@@ -6,6 +6,9 @@ import { DEFAULT_PARAMS, METHODS, novelty, recommend, redundancy, type MethodId 
 import { INDEX } from './ForYou'
 import { IconArrowRight } from '../ui/icons'
 import { LessonSpace } from '../ui/LessonSpace'
+import { ModelStage } from '../ui/ModelStage'
+import { KIND_MODELS } from '../ui/models'
+import type { Kind } from '../data/resources'
 import TiltedCard from '../components/reactbits/TiltedCard/TiltedCard'
 
 const BY_ID = new Map(RESOURCES.map(r => [r.id, r]))
@@ -55,6 +58,29 @@ function LiveRanking() {
       </ol>
       <p className="demo__foot mono">TF-IDF + MMR · λ 0,7 · {result.ms.toFixed(1)} ms · {RESOURCES.length} blocs</p>
     </div>
+  )
+}
+
+/** Les quatre formats de leçon, chacun avec son objet 3D (Polyfork) recoloré dans la palette du site. */
+function KindsSection() {
+  const kinds = Object.keys(KIND_MODELS) as Kind[]
+  return (
+    <section className="section container kinds" aria-labelledby="kinds-title">
+      <h2 className="h2" id="kinds-title">Quatre formats, du cours au projet.</h2>
+      <p className="lead">Le moteur mélange les formats dans vos résultats. Faites tourner chaque objet pour le regarder de près.</p>
+      <ul className="kinds__grid">
+        {kinds.map(k => (
+          <li key={k} className="kinds__item">
+            <ModelStage kind={k} size={160} label={`Objet 3D du format ${KIND_LABEL[k]}`} />
+            <div>
+              <h3>{KIND_LABEL[k]}</h3>
+              <p className="muted">{KIND_MODELS[k].caption}</p>
+              <p className="mono small">{RESOURCES.filter(r => r.kind === k).length} leçons</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -166,6 +192,8 @@ export function Home({ go }: { go: (r: string) => void }) {
           </Reveal>
         </div>
       </section>
+
+      <KindsSection />
 
       <SpaceSection />
 
