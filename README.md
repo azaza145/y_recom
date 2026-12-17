@@ -57,7 +57,7 @@ versionnés et renvoie `index.html` pour le reste (les routes sont dans le `#`).
 | `src/data/fcc-catalogue.json` | 464 blocs (cours, ateliers, labs, projets) de 9 certifications freeCodeCamp, générés par `scripts/import_fcc.py` |
 | `src/data/resources.ts` | Types et accès au catalogue |
 | `src/pages/` | Accueil, Pour vous, Catalogue, Laboratoire, Médias, Reels, Admin, Connexion |
-| `src/data/media.ts`, `scripts/media/` | 15 vidéos + 15 schémas sur les notions de recommandation et 10 reels verticaux, dessinés sur canvas et rendus par `scripts/media/render.mjs` (`npm i --no-save puppeteer-core`, Chrome) |
+| `src/data/media.ts`, `scripts/media/` | 15 vidéos + 15 schémas sur les notions de recommandation , 10 reels verticaux et la boucle vidéo de l’accueil (`loop.js`), dessinés sur canvas et rendus par `scripts/media/render.mjs` (`npm i --no-save puppeteer-core`, Chrome, ffmpeg pour la boucle) |
 | `src/activity.ts`, `src/pages/Admin.tsx` | Temps actif par compte (pages, leçons, médias), panneau d'administration, rôles et création de comptes |
 | `src/ui/LessonSpace.tsx` | Carte 3D interactive des leçons (MDS des similarités TF-IDF, `embed3d`) : glisser pour tourner, Ctrl + molette ou boutons pour zoomer, survol pour lire, clic pour ouvrir. Sur l'accueil, dans « Pour vous » (vue Carte 3D) et dans le Laboratoire |
 | `src/ui/ModelStage.tsx`, `src/ui/models.ts` | Objets 3D low-poly [Polyfork](https://polyfork.dev) (un par format de leçon), recolorés dans la palette du site, three.js chargé à la demande. Télécharger les GLB : `node scripts/fetch_polyfork.mjs` (icône de repli si absents). Modèles sous CC BY 4.0, crédit dans le pied de page |

@@ -6,11 +6,14 @@
 <script type="module">
 import { SCENES, frame } from './scenes.js'
 import { REELS, reelFrame, RW, RH } from './reels.js'
+import { loopFrame, LW, LH } from './loop.js'
 const cv = document.getElementById('c'), g = cv.getContext('2d')
 const blobToB64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(b) })
 window.ready = document.fonts.ready.then(() => Promise.all(['600 20px "Inter Tight"', '500 20px Inter', '700 20px Inter', '400 20px "JetBrains Mono"'].map(f => document.fonts.load(f))))
 window.count = SCENES.length
 window.reelCount = REELS.length
+// Boucle de l'accueil : image u (0 → 1) en JPEG, pour un encodage image par image sans raccord.
+window.loopStill = (u, type = 'image/jpeg') => { cv.width = LW; cv.height = LH; loopFrame(g, u); return cv.toDataURL(type, 0.92).split(',')[1] }
 // Reels : 10,5 s d'animation puis 1,5 s sur la fin, 720×1280.
 window.reelStill = async (n, p) => { cv.width = RW; cv.height = RH; reelFrame(g, REELS[n], p, n); return blobToB64(await new Promise(r => cv.toBlob(r, 'image/png'))) }
 window.reel = n => record(t => reelFrame(g, REELS[n], Math.min(1, t / 10500), n), 12000, RW, RH)

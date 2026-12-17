@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import CountUp from '../components/reactbits/CountUp/CountUp'
 import AnimatedContent from '../components/reactbits/AnimatedContent/AnimatedContent'
 import { KIND_LABEL, RESOURCES, TOPICS } from '../data/resources'
@@ -119,6 +119,8 @@ export function Home({ go }: { go: (r: string) => void }) {
 
   return (
     <>
+      <div className="hero-wrap">
+      <HeroLoop />
       <section className="hero container">
         <div className="hero__copy">
           <p className="kicker">Pour les élèves de freeCodeCamp</p>
@@ -134,6 +136,7 @@ export function Home({ go }: { go: (r: string) => void }) {
         </div>
         <LiveRanking />
       </section>
+      </div>
 
       <section className="proof container" aria-label="Le catalogue en chiffres">
         <dl className="proof__nums">
@@ -245,5 +248,33 @@ export function Home({ go }: { go: (r: string) => void }) {
         </div>
       </section>
     </>
+  )
+}
+
+/**
+ * Vidéo en boucle derrière le haut de l'accueil (scripts/media/loop.js) : les leçons, un profil
+ * et ses liens de recommandation. Muette, décorative, avec un bouton pause ; image fixe si l'utilisateur
+ * préfère réduire les animations.
+ */
+function HeroLoop() {
+  const ref = useRef<HTMLVideoElement>(null)
+  // Pas de lecture si l'utilisateur réduit les animations, ni sur petit écran (la vidéo y est masquée).
+  const reduce = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce), (max-width: 720px)').matches
+  const [playing, setPlaying] = useState(!reduce)
+  useEffect(() => {
+    const v = ref.current
+    if (!v) return
+    if (playing) v.play().catch(() => setPlaying(false)); else v.pause()
+  }, [playing])
+  return (
+    <div className="hero-loop">
+      <video ref={ref} className="hero-loop__video" muted loop playsInline preload={reduce ? 'none' : 'auto'} poster="./media/hero-loop.jpg" aria-hidden="true" tabIndex={-1}>
+        <source src="./media/hero-loop.webm" type="video/webm" />
+        <source src="./media/hero-loop.mp4" type="video/mp4" />
+      </video>
+      <button className="hero-loop__toggle" onClick={() => setPlaying(p => !p)} aria-pressed={!playing}>
+        {playing ? 'Mettre l’animation en pause' : 'Lire l’animation'}
+      </button>
+    </div>
   )
 }
