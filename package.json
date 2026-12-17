@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "build:demo": "VITE_MODEL_FORMAT=json npm run build && node scripts/pack_models_json.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",
