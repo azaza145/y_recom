@@ -2,7 +2,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { summarize, formatSeconds, liveVisits, since, toCSV, groupBy } from '../src/activity.ts'
-import { MEDIA, CONCEPTS } from '../src/data/media.ts'
+import { MEDIA, CONCEPTS, REELS } from '../src/data/media.ts'
+import { REELS as REEL_SCENES } from '../scripts/media/reels.js'
+import catalogue from '../src/data/fcc-catalogue.json' with { type: 'json' }
+import { roleOf, isAdmin } from '../src/auth.ts'
 import { SCENES } from '../scripts/media/scenes.js'
 
 const ev = (user, kind, id, seconds, last = '2026-12-17T10:00:00.000Z') =>
@@ -58,4 +61,24 @@ test('30 médias : 15 vidéos et 15 schémas, fichiers présents et synchronisé
   assert.deepEqual(CONCEPTS.map(c => c.id), SCENES.map(s => s.id))
   assert.deepEqual(CONCEPTS.map(c => c.title), SCENES.map(s => s.title))
   for (const m of MEDIA) for (const f of [m.src, m.poster]) assert.ok(existsSync(new URL(`../public/${f.slice(2)}`, import.meta.url)), f)
+})
+
+test('10 reels : fichiers présents, synchronisés avec les scènes, liés à une leçon du catalogue', () => {
+  assert.equal(REELS.length, 10)
+  assert.deepEqual(REELS.map(r => [r.id, r.hook, r.lesson]), REEL_SCENES.map(r => [r.id, r.hook, r.lesson]))
+  const ids = new Set(catalogue.map(r => r.id))
+  for (const r of REELS) {
+    assert.ok(ids.has(r.lesson), r.lesson)
+    for (const f of [r.src, r.poster]) assert.ok(existsSync(new URL(`../public/${f.slice(2)}`, import.meta.url)), f)
+  }
+})
+
+test('rôles : utilisateur par défaut, admin seulement si le rôle le dit', () => {
+  assert.equal(roleOf({ email: 'x@y.fr' }), 'user')
+  assert.equal(roleOf({ email: 'admin@recsys.lab' }), 'admin')
+  assert.equal(roleOf({ email: 'admin@recsys.lab', role: 'user' }), 'user')
+  assert.equal(roleOf({ email: 'x@y.fr', role: 'admin' }), 'admin')
+  assert.equal(isAdmin({ id: '1', name: 'A', email: 'a@b.fr', role: 'user' }), false)
+  assert.equal(isAdmin({ id: '1', name: 'A', email: 'a@b.fr', role: 'admin' }), true)
+  assert.equal(isAdmin(null), false)
 })

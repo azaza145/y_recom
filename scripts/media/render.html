@@ -5,13 +5,29 @@
 <body><canvas id="c" width="1280" height="720"></canvas>
 <script type="module">
 import { SCENES, frame } from './scenes.js'
+import { REELS, reelFrame, RW, RH } from './reels.js'
 const cv = document.getElementById('c'), g = cv.getContext('2d')
 const blobToB64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(b) })
 window.ready = document.fonts.ready.then(() => Promise.all(['600 20px "Inter Tight"', '500 20px Inter', '700 20px Inter', '400 20px "JetBrains Mono"'].map(f => document.fonts.load(f))))
 window.count = SCENES.length
-window.still = async (n, p = 1, still = true) => { frame(g, SCENES[n], p, { still, n }); return blobToB64(await new Promise(r => cv.toBlob(r, 'image/png'))) }
+window.reelCount = REELS.length
+// Reels : 10,5 s d'animation puis 1,5 s sur la fin, 720×1280.
+window.reelStill = async (n, p) => { cv.width = RW; cv.height = RH; reelFrame(g, REELS[n], p, n); return blobToB64(await new Promise(r => cv.toBlob(r, 'image/png'))) }
+window.reel = n => record(t => reelFrame(g, REELS[n], Math.min(1, t / 10500), n), 12000, RW, RH)
+function record(draw, TOTAL, w, h) {
+  cv.width = w; cv.height = h
+  return new Promise(resolve => {
+    const rec = new MediaRecorder(cv.captureStream(30), { mimeType: 'video/webm;codecs=vp9', videoBitsPerSecond: 1_400_000 })
+    const chunks = []; rec.ondataavailable = e => chunks.push(e.data)
+    rec.onstop = async () => resolve(await blobToB64(new Blob(chunks, { type: 'video/webm' })))
+    const t0 = performance.now(); rec.start(250)
+    const tick = () => { const t = performance.now() - t0; draw(t); if (t < TOTAL) requestAnimationFrame(tick); else rec.stop() }
+    tick()
+  })
+}
+window.still = async (n, p = 1, still = true) => { cv.width = 1280; cv.height = 720; frame(g, SCENES[n], p, { still, n }); return blobToB64(await new Promise(r => cv.toBlob(r, 'image/png'))) }
 // Vidéo : 6,5 s d'animation puis 1,5 s sur l'état final, à 30 i/s.
-window.video = n => new Promise(resolve => {
+window.video = n => { cv.width = 1280; cv.height = 720; return new Promise(resolve => {
   const rec = new MediaRecorder(cv.captureStream(30), { mimeType: 'video/webm;codecs=vp9', videoBitsPerSecond: 1_200_000 })
   const chunks = []; rec.ondataavailable = e => chunks.push(e.data)
   rec.onstop = async () => resolve(await blobToB64(new Blob(chunks, { type: 'video/webm' })))
@@ -23,5 +39,5 @@ window.video = n => new Promise(resolve => {
     if (t < TOTAL) requestAnimationFrame(tick); else rec.stop()
   }
   tick()
-})
+}) }
 </script></body></html>

@@ -42,3 +42,19 @@ export const MEDIA: MediaItem[] = CONCEPTS.flatMap(c => [
   { id: `${c.id}-video`, concept: c.id, type: 'video' as const, title: c.title, caption: c.caption, src: `./media/${c.id}.webm`, poster: `./media/${c.id}-apercu.png`, duration: 8 },
   { id: `${c.id}-schema`, concept: c.id, type: 'image' as const, title: c.title, caption: c.caption, src: `./media/${c.id}.png`, poster: `./media/${c.id}.png` },
 ])
+
+/** Reels verticaux (720×1280, 12 s), rendus depuis scripts/media/reels.js ; chacun renvoie à une leçon. */
+export interface Reel { id: string; topic: string; hook: string; takeaway: string; lesson: string; src: string; poster: string; duration: number }
+
+export const REELS: Reel[] = [
+  { id: "reel-flex-centrer", topic: "CSS", hook: "Centrer une div en 3 lignes", takeaway: "Flexbox aligne sur deux axes.", lesson: "lecture-working-with-css-flexbox" },
+  { id: "reel-grid-auto", topic: "CSS", hook: "Une galerie responsive en une ligne", takeaway: "Les colonnes suivent la largeur, sans media query.", lesson: "lecture-working-with-css-grid" },
+  { id: "reel-html-semantique", topic: "HTML", hook: "Arrêtez les div partout", takeaway: "Les balises sémantiques guident lecteurs d’écran et moteurs.", lesson: "lecture-importance-of-semantic-html" },
+  { id: "reel-css-variables", topic: "CSS", hook: "Changer tout un thème avec une variable", takeaway: "Une valeur, définie une fois, partout.", lesson: "lecture-working-with-css-variables" },
+  { id: "reel-mobile-dabord", topic: "Responsive", hook: "Pensez mobile d’abord", takeaway: "Une colonne par défaut, plus quand l’écran le permet.", lesson: "lecture-best-practices-for-responsive-web-design" },
+  { id: "reel-map-filter", topic: "JavaScript", hook: "filter puis map en 10 secondes", takeaway: "filter garde, map transforme.", lesson: "lecture-working-with-higher-order-functions-and-callbacks" },
+  { id: "reel-fetch", topic: "JavaScript", hook: "Charger des données avec fetch", takeaway: "await attend la réponse sans bloquer la page.", lesson: "lecture-understanding-asynchronous-programming" },
+  { id: "reel-alt-image", topic: "Accessibilité", hook: "Le texte alternatif décrit l’image", takeaway: "Décrivez ce que l’image apporte, en une phrase.", lesson: "lecture-importance-of-accessibility-and-good-html-structure" },
+  { id: "reel-label-for", topic: "HTML", hook: "Un libellé cliquable pour chaque champ", takeaway: "for relie le libellé au champ : plus grand, plus clair.", lesson: "lecture-working-with-forms" },
+  { id: "reel-boucle-for", topic: "JavaScript", hook: "La boucle for, pas à pas", takeaway: "Départ, condition, pas : la boucle s’arrête seule.", lesson: "lecture-working-with-loops" },
+].map(r => ({ ...r, src: `./media/${r.id}.webm`, poster: `./media/${r.id}.png`, duration: 12 }))

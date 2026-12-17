@@ -10,9 +10,10 @@ import { ResourceModal } from './ui/ResourceModal'
 import { Auth } from './pages/Auth'
 import { Admin } from './pages/Admin'
 import { Media } from './pages/Media'
+import { Reels } from './pages/Reels'
 import { useTimeTracker } from './ui/useTimeTracker'
-import { isAdmin, useSession, type Session } from './auth'
-import { IconChart, IconFlask, IconGrid, IconLogo, IconLogout, IconSparkles, IconVideo } from './ui/icons'
+import { isAdmin, ROLE_LABEL, useSession, type Session } from './auth'
+import { IconChart, IconFlask, IconGrid, IconLogo, IconLogout, IconPhone, IconSparkles, IconVideo } from './ui/icons'
 import './styles.css'
 
 const NAV = [
@@ -20,9 +21,10 @@ const NAV = [
   { route: 'catalogue', label: 'Catalogue', icon: IconGrid },
   { route: 'lab', label: 'Laboratoire', icon: IconFlask },
   { route: 'medias', label: 'Médias', icon: IconVideo },
+  { route: 'reels', label: 'Reels', icon: IconPhone },
 ]
 const ADMIN_NAV = { route: 'admin', label: 'Admin', icon: IconChart }
-const PAGE_LABEL: Record<string, string> = { '': 'Accueil', 'pour-vous': 'Pour vous', catalogue: 'Catalogue', lab: 'Laboratoire', medias: 'Médias', admin: 'Admin' }
+const PAGE_LABEL: Record<string, string> = { '': 'Accueil', 'pour-vous': 'Pour vous', catalogue: 'Catalogue', lab: 'Laboratoire', medias: 'Médias', reels: 'Reels', admin: 'Admin' }
 
 function SiteFooter({ onReset }: { onReset?: () => void }) {
   return (
@@ -65,7 +67,7 @@ function SiteFooter({ onReset }: { onReset?: () => void }) {
 const PROTECTED = new Set([...NAV.map(n => n.route), 'admin'])
 
 function App() {
-  const { session, login, logout } = useSession()
+  const { session, login, logout, refresh } = useSession()
   const [route, go] = useHashRoute()
   const [next, setNext] = useState('pour-vous')
 
@@ -96,6 +98,7 @@ function App() {
                 <li className="account">
                   <span className="avatar" aria-hidden="true">{session.name.slice(0, 1).toUpperCase()}</span>
                   <span className="account__name">{session.name}</span>
+                  <span className={`role role--${session.role}`}>{ROLE_LABEL[session.role]}</span>
                   <button className="icon-btn" onClick={() => { logout(); setNext('pour-vous'); go('') }} aria-label={`Se déconnecter (${session.email})`}><IconLogout /></button>
                 </li>
               ) : (
@@ -108,7 +111,7 @@ function App() {
 
       {needsAuth
         ? <main id="main"><Auth key={route} onAuth={onAuth} initialMode={route === 'inscription' ? 'signup' : 'login'} /></main>
-        : session ? <Workspace key={session.id} session={session} route={route} go={go} />
+        : session ? <Workspace key={session.id} session={session} route={route} go={go} onRoleChange={refresh} />
         : <>
             <main id="main"><Home go={go} /></main>
             <SiteFooter />
@@ -117,7 +120,7 @@ function App() {
   )
 }
 
-function Workspace({ session, route, go }: { session: Session; route: string; go: (r: string) => void }) {
+function Workspace({ session, route, go, onRoleChange }: { session: Session; route: string; go: (r: string) => void; onRoleChange: () => void }) {
   const api = useUser(session.id)
   const [opened, setOpened] = useState<Resource | null>(null)
   const open = (r: Resource) => setOpened(r)
@@ -132,7 +135,8 @@ function Workspace({ session, route, go }: { session: Session; route: string; go
           : route === 'catalogue' ? <Catalogue api={api} open={open} />
           : route === 'lab' ? <Lab api={api} open={open} />
           : route === 'medias' ? <Media who={who} />
-          : route === 'admin' ? (isAdmin(session) ? <Admin /> : <AdminOnly />)
+          : route === 'reels' ? <Reels who={who} api={api} open={open} />
+          : route === 'admin' ? (isAdmin(session) ? <Admin me={session} onRoleChange={onRoleChange} /> : <AdminOnly />)
           : <Home go={go} />}
       </main>
 
@@ -147,7 +151,7 @@ function AdminOnly() {
   return (
     <div className="container page">
       <h1 className="h1">Accès réservé</h1>
-      <p className="section__lead">Le panneau de suivi est réservé à l’administrateur. Déconnectez-vous puis choisissez « Ouvrir le panneau admin » sur la page de connexion.</p>
+      <p className="section__lead">Votre rôle est « Utilisateur » : le panneau de suivi est réservé aux administrateurs. Déconnectez-vous puis choisissez le compte de test « Administrateur » sur la page de connexion.</p>
     </div>
   )
 }

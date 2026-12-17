@@ -14,9 +14,13 @@ export interface Account {
   salt: string
   hash: string
   createdAt: string
+  /** absent sur les comptes créés avant les rôles : « user », sauf le compte admin de démo */
+  role?: Role
 }
 
-export type Session = Pick<Account, 'id' | 'name' | 'email'>
+export type Role = 'user' | 'admin'
+export const ROLE_LABEL: Record<Role, string> = { user: 'Utilisateur', admin: 'Administrateur' }
+export type Session = Pick<Account, 'id' | 'name' | 'email'> & { role: Role }
 
 const ACCOUNTS = 'recsys-lab:accounts:v1'
 const SESSION = 'recsys-lab:session:v1'
@@ -24,9 +28,11 @@ const LEGACY_PROFILE = 'recsys-lab:user:v1'
 export const profileKey = (id: string) => `recsys-lab:user:v1:${id}`
 
 export const DEMO = { name: 'Compte démo', email: 'demo@recsys.lab', password: 'demo-recsys-lab' }
-/** Compte administrateur de démonstration : seul à voir le panneau #admin (contrôle côté client uniquement). */
+/** Comptes de test, créés à la première connexion. Rôles vérifiés côté client uniquement (démo sans serveur). */
 export const ADMIN = { name: 'Admin démo', email: 'admin@recsys.lab', password: 'admin-recsys-lab' }
-export const isAdmin = (s: Session | null) => s?.email === ADMIN.email
+export const TEST_USER = { name: 'Utilisateur test', email: 'test@recsys.lab', password: 'test-recsys-lab' }
+export const roleOf = (a: Pick<Account, 'email' | 'role'>): Role => a.role ?? (a.email === ADMIN.email ? 'admin' : 'user')
+export const isAdmin = (s: Session | null) => s?.role === 'admin'
 
 const read = <T,>(key: string, fallback: T): T => {
   try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) as T : fallback } catch { return fallback }
@@ -41,15 +47,16 @@ async function digest(salt: string, password: string): Promise<string> {
 }
 
 export class AuthError extends Error {
-  constructor(public field: 'name' | 'email' | 'password' | 'form', message: string) { super(message) }
+  field: 'name' | 'email' | 'password' | 'form'
+  constructor(field: 'name' | 'email' | 'password' | 'form', message: string) { super(message); this.field = field }
 }
 
 export const normalizeEmail = (e: string) => e.trim().toLowerCase()
 export const validEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(e))
 
-const toSession = (a: Account): Session => ({ id: a.id, name: a.name, email: a.email })
+const toSession = (a: Account): Session => ({ id: a.id, name: a.name, email: a.email, role: roleOf(a) })
 
-export async function signUp(name: string, email: string, password: string): Promise<Session> {
+export async function signUp(name: string, email: string, password: string, role: Role = 'user'): Promise<Session> {
   const accounts = read<Account[]>(ACCOUNTS, [])
   const mail = normalizeEmail(email)
   if (!name.trim()) throw new AuthError('name', 'Indiquez votre nom.')
@@ -57,7 +64,7 @@ export async function signUp(name: string, email: string, password: string): Pro
   if (password.length < 8) throw new AuthError('password', 'Au moins 8 caractères.')
   if (accounts.some(a => a.email === mail)) throw new AuthError('email', 'Un compte existe déjà avec cette adresse. Connectez-vous.')
   const salt = hex(crypto.getRandomValues(new Uint8Array(16)).buffer)
-  const account: Account = { id: crypto.randomUUID(), name: name.trim(), email: mail, salt, hash: await digest(salt, password), createdAt: new Date().toISOString() }
+  const account: Account = { id: crypto.randomUUID(), name: name.trim(), email: mail, salt, hash: await digest(salt, password), createdAt: new Date().toISOString(), role }
   // Le premier compte reprend le profil créé avant l'ajout des comptes.
   if (!accounts.length) {
     const legacy = localStorage.getItem(LEGACY_PROFILE)
@@ -86,15 +93,41 @@ export async function demoSignIn(): Promise<Session> {
 
 export async function adminDemoSignIn(): Promise<Session> {
   const exists = read<Account[]>(ACCOUNTS, []).some(a => a.email === ADMIN.email)
-  return exists ? signIn(ADMIN.email, ADMIN.password) : signUp(ADMIN.name, ADMIN.email, ADMIN.password)
+  return exists ? signIn(ADMIN.email, ADMIN.password) : signUp(ADMIN.name, ADMIN.email, ADMIN.password, 'admin')
+}
+
+export async function testUserSignIn(): Promise<Session> {
+  const exists = read<Account[]>(ACCOUNTS, []).some(a => a.email === TEST_USER.email)
+  return exists ? signIn(TEST_USER.email, TEST_USER.password) : signUp(TEST_USER.name, TEST_USER.email, TEST_USER.password, 'user')
+}
+
+/** Comptes de ce navigateur, sans le sel ni l'empreinte du mot de passe. */
+export function listAccounts(): (Session & { createdAt: string })[] {
+  return read<Account[]>(ACCOUNTS, []).map(a => ({ ...toSession(a), createdAt: a.createdAt }))
+}
+
+/** Change le rôle d'un compte ; refuse de retirer le dernier administrateur. */
+export function setRole(id: string, role: Role) {
+  const accounts = read<Account[]>(ACCOUNTS, [])
+  const admins = accounts.filter(a => roleOf(a) === 'admin')
+  if (role === 'user' && admins.length === 1 && admins[0].id === id) throw new AuthError('form', 'Il faut au moins un administrateur.')
+  write(ACCOUNTS, accounts.map(a => a.id === id ? { ...a, role } : a))
 }
 
 export function useSession() {
   const [session, setSession] = useState<Session | null>(() => {
+    // Le rôle est relu depuis le compte à chaque chargement (il peut avoir changé).
     const s = read<Session | null>(SESSION, null)
-    return s && read<Account[]>(ACCOUNTS, []).some(a => a.id === s.id) ? s : null
+    const a = s && read<Account[]>(ACCOUNTS, []).find(x => x.id === s.id)
+    return a ? toSession(a) : null
   })
   const login = useCallback((s: Session) => { write(SESSION, s); setSession(s) }, [])
   const logout = useCallback(() => { try { localStorage.removeItem(SESSION) } catch { /* ignore */ } setSession(null) }, [])
-  return { session, login, logout }
+  /** Relit le compte courant (après un changement de rôle). */
+  const refresh = useCallback(() => setSession(s => {
+    const a = s && read<Account[]>(ACCOUNTS, []).find(x => x.id === s.id)
+    if (!a) return s
+    const next = toSession(a); write(SESSION, next); return next
+  }), [])
+  return { session, login, logout, refresh }
 }

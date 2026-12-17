@@ -37,3 +37,4 @@ export const KindIcon = ({ kind }: { kind: 'cours' | 'atelier' | 'lab' | 'projet
 export const IconImage = base(<><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-5-5L5 21" /></>)
 export const IconChart = base(<><path d="M3 3v18h18" /><path d="M8 17V11M13 17V7M18 17v-4" /></>)
 export const IconPlay = base(<path d="M7 4v16l13-8Z" />)
+export const IconPhone = base(<><rect x="6" y="2" width="12" height="20" rx="2.5" /><path d="m10.5 9 4 3-4 3V9Z" /></>)
