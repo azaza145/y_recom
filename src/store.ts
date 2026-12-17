@@ -56,5 +56,5 @@ export function useHashRoute(): [string, (r: string) => void] {
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
-  return [route, (r: string) => { window.location.hash = `/${r}` }]
+  return [route, (r: string) => { window.location.hash = r }]
 }

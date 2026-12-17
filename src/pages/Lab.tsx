@@ -63,7 +63,7 @@ export function Lab({ api, open }: { api: UserApi; open: (r: Resource) => void }
         <h1><ShinyText text="Laboratoire d’algorithmes" color="#EDEBF5" shineColor="#F9A8D4" speed={3} /></h1>
         <p className="section__lead">
           Même profil, mêmes paramètres, même catalogue : comparez les classements côte à côte.
-          {user.interests.trim() ? <> Profil actuel : <em>{user.interests}</em>.</> : <> Votre profil est vide : les méthodes de contenu se replient sur la popularité. <a href="#/pour-vous">Ajoutez des intérêts</a>.</>}
+          {user.interests.trim() ? <> Profil actuel : <em>{user.interests}</em>.</> : <> Votre profil est vide : les méthodes de contenu se replient sur la popularité. <a href="#pour-vous">Ajoutez des intérêts</a>.</>}
         </p>
       </header>
 

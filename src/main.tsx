@@ -27,12 +27,12 @@ function App() {
       <a className="skip" href="#main">Aller au contenu</a>
       <header className="topbar">
         <div className="container topbar__inner">
-          <a href="#/" className="brand" aria-label="Recsys Lab, accueil"><IconLogo />Recsys Lab</a>
+          <a href="#" className="brand" aria-label="Recsys Lab, accueil"><IconLogo />Recsys Lab</a>
           <nav aria-label="Navigation principale">
             <ul className="nav">
               {NAV.map(({ route: r, label, icon: Icon }) => (
                 <li key={r}>
-                  <a href={`#/${r}`} className={route === r ? 'is-on' : ''} aria-current={route === r ? 'page' : undefined}>
+                  <a href={`#${r}`} className={route === r ? 'is-on' : ''} aria-current={route === r ? 'page' : undefined}>
                     <Icon /><span>{label}</span>
                   </a>
                 </li>
@@ -51,12 +51,21 @@ function App() {
 
       <footer className="footer container">
         <p>Recsys Lab : démonstration pédagogique inspirée de « Learning Recsys Lab ». Données synthétiques, profil conservé uniquement dans ce navigateur.</p>
-        <button className="link-btn" onClick={() => { if (confirm('Effacer votre profil local ?')) api.reset() }}>Effacer mon profil local</button>
+        <ResetButton onReset={api.reset} />
       </footer>
 
       {opened && <ResourceModal key={opened.id} resource={opened} api={api} onClose={() => setOpened(null)} />}
     </>
   )
+}
+
+function ResetButton({ onReset }: { onReset: () => void }) {
+  const [armed, setArmed] = useState(false)
+  return armed
+    ? <span className="with-icon">Effacer intérêts, favoris et retours ?
+        <button className="link-btn danger" onClick={() => { onReset(); setArmed(false) }}>Oui, effacer</button>
+        <button className="link-btn" onClick={() => setArmed(false)}>Annuler</button></span>
+    : <button className="link-btn" onClick={() => setArmed(true)}>Effacer mon profil local</button>
 }
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
