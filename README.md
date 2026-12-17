@@ -1,0 +1,50 @@
+# Recsys Lab
+
+Site de démonstration pour explorer des ressources d'apprentissage et **comparer des algorithmes de recommandation**,
+inspiré du MVP [Learning Recsys Lab](https://github.com/MDSBD/sysrecomandation).
+
+- **Pour vous** : profil d'intérêts, choix de la méthode (Popularité, Aléatoire, TF-IDF, TF-IDF + MMR, Hybride + MMR),
+  réglage de K, λ, du vivier de candidats et de α. Chaque résultat affiche la méthode réellement utilisée, le repli
+  éventuel sur la popularité, les scores et les termes qui les expliquent.
+- **Catalogue** : recherche, filtres thème / niveau / type, favoris, pagination.
+- **Laboratoire** : fiches de méthode (étapes, formule, limites) et comparaison côte à côte avec redondance,
+  nouveauté, thèmes couverts et temps de calcul.
+- Les favoris et les ressources jugées utiles enrichissent le profil ; « pas utile » exclut la ressource.
+  Tout est conservé dans le navigateur (localStorage), sans serveur.
+
+## Lancer
+
+```sh
+npm install
+npm run dev      # http://localhost:5173
+npm test         # tests du moteur de recommandation (Node 22.18+)
+npm run build
+```
+
+## Structure
+
+| Chemin | Rôle |
+|---|---|
+| `src/recsys/engine.ts` | Moteur sans dépendance : tokenisation, TF-IDF (uni/bigrammes, TF sous-linéaire, L2), MMR, fusion hybride, métriques |
+| `src/data/resources.ts` | Catalogue synthétique (18 ressources) |
+| `src/pages/` | Accueil, Pour vous, Catalogue, Laboratoire |
+| `src/components/reactbits/` | Composants [React Bits](https://github.com/DavidHDev/react-bits) (TS + CSS) : Aurora, BlurText, RotatingText, GradientText, ShinyText, SpotlightCard, StarBorder, CountUp, AnimatedContent |
+| `.claude/skills/ui-ux-pro-max/` | Skill [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), installé au niveau du projet pour Claude Code |
+| `design-system/recsys-lab/` | Design system généré par le skill (MASTER.md) et l'adaptation au thème sombre |
+
+## Ajouter un composant React Bits
+
+Copiez la variante `ts-default` depuis `react-bits/src/ts-default/<Catégorie>/<Composant>` dans
+`src/components/reactbits/`, ou utilisez la commande shadcn/jsrepo indiquée sur https://reactbits.dev.
+Licence : MIT + Commons Clause (voir `src/components/reactbits/LICENSE.md`).
+
+## Utiliser le skill
+
+Dans Claude Code, ouvert à la racine du projet, le skill `ui-ux-pro-max` est détecté automatiquement.
+Recherche manuelle :
+
+```sh
+python3 .claude/skills/ui-ux-pro-max/scripts/search.py "dashboard metrics table" --domain ux
+```
+
+Les données affichées sont synthétiques : elles servent à tester les traitements, pas à prouver la qualité pédagogique.

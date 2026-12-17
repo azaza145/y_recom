@@ -1,0 +1,28 @@
+import type { SVGProps } from 'react'
+
+/** Icônes SVG en trait (style Lucide), jamais d'emoji. */
+const base = (d: React.ReactNode) => (p: SVGProps<SVGSVGElement>) => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...p}>{d}</svg>
+)
+
+export const IconVideo = base(<><rect x="2" y="6" width="14" height="12" rx="2" /><path d="m22 8-6 4 6 4V8Z" /></>)
+export const IconFile = base(<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></>)
+export const IconArticle = base(<><path d="M4 4h16v16H4z" /><path d="M8 8h8M8 12h8M8 16h5" /></>)
+export const IconHeart = base(<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z" />)
+export const IconThumbUp = base(<><path d="M7 10v12" /><path d="M15 5.9 14 10h5.8a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.4 22H7V10l4.3-7.7A1.9 1.9 0 0 1 15 5.9Z" /></>)
+export const IconThumbDown = base(<><path d="M17 14V2" /><path d="M9 18.1 10 14H4.2a2 2 0 0 1-2-2.3l1.4-8A2 2 0 0 1 5.6 2H17v12l-4.3 7.7A1.9 1.9 0 0 1 9 18.1Z" /></>)
+export const IconSearch = base(<><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></>)
+export const IconSparkles = base(<><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /><path d="M19 17v4M17 19h4" /></>)
+export const IconFlask = base(<><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3" /><path d="M7 15h10" /></>)
+export const IconGrid = base(<><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></>)
+export const IconClock = base(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>)
+export const IconX = base(<path d="M18 6 6 18M6 6l12 12" />)
+export const IconArrowRight = base(<path d="M5 12h14m-6-6 6 6-6 6" />)
+export const IconCheck = base(<path d="M20 6 9 17l-5-5" />)
+export const IconRefresh = base(<><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16" /><path d="M3 21v-5h5" /></>)
+export const IconInfo = base(<><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></>)
+export const IconLogo = base(<><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" /><path d="M8.3 11 15.7 7M8.3 13l7.4 4" /></>)
+
+export const KindIcon = ({ kind }: { kind: 'video' | 'pdf' | 'article' }) =>
+  kind === 'video' ? <IconVideo /> : kind === 'pdf' ? <IconFile /> : <IconArticle />
