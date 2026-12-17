@@ -29,8 +29,7 @@ export function ModelStage({ kind, size = 180, label }: { kind: Kind; size?: num
       try {
         const THREE = await import('three')
         const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js')
-        const url = modelUrl(model.id)
-        const gltf = url.endsWith('.json') ? await new GLTFLoader().parseAsync(await unpack(url), './') : await new GLTFLoader().loadAsync(url)
+        const gltf = await new GLTFLoader().loadAsync(modelUrl(model.id))
         if (cancelled) return
         stop = mount(THREE, el, gltf.scene, size)
         setState('ready')
@@ -51,16 +50,6 @@ export function ModelStage({ kind, size = 180, label }: { kind: Kind; size?: num
 }
 
 type Three = typeof import('three')
-
-/** Modèle emballé par scripts/pack_models_json.mjs : { glb: base64 }. */
-async function unpack(url: string): Promise<ArrayBuffer> {
-  const res = await fetch(url)
-  if (!res.ok) throw new Error(String(res.status))
-  const bin = atob(((await res.json()) as { glb: string }).glb)
-  const out = new Uint8Array(bin.length)
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
-  return out.buffer
-}
 
 function recolor(THREE: Three, root: import('three').Object3D) {
   // Les modèles Polyfork portent leurs couleurs par sommet (COLOR_0), sur un seul matériau.

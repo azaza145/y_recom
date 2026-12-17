@@ -12,7 +12,5 @@ export const KIND_MODELS: Record<Kind, { id: string; title: string; caption: str
   projet: { id: 'trophy-8b9bd5', title: 'Trophy', caption: 'Livrer un projet certifiant' },
 }
 
-// La démo hébergée ne sert pas les .glb : `npm run build:demo` les emballe en JSON (base64).
-const EXT = import.meta.env.VITE_MODEL_FORMAT === 'json' ? 'json' : 'glb'
-export const modelUrl = (id: string) => `./models/${id}.${EXT}`
+export const modelUrl = (id: string) => `./models/${id}.glb`
 export const POLYFORK_CREDIT = 'Modèles 3D : Polyfork (polyfork.dev), CC BY 4.0'

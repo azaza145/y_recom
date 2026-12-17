@@ -1,7 +1,7 @@
 # Recsys Lab — page brief and style spec (taste-index method)
 
 Built with the Taste Index playbook (github.com/admud/taste-index, CC0): brief → style spec → copy → build →
-critique against the taste checklist. This spec overrides the colours of MASTER.md; its accessibility checklist still applies.
+critique against the taste checklist.
 
 ## Brief
 - **Audience:** self-taught developers working through freeCodeCamp.
