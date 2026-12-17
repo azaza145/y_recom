@@ -27,10 +27,10 @@ const SESSION = 'recsys-lab:session:v1'
 const LEGACY_PROFILE = 'recsys-lab:user:v1'
 export const profileKey = (id: string) => `recsys-lab:user:v1:${id}`
 
-export const DEMO = { name: 'Compte démo', email: 'demo@recsys.lab', password: 'demo-recsys-lab' }
+export const DEMO = { name: 'Compte démo', email: 'demo@e-withme.app', password: 'demo-e-withme' }
 /** Comptes de test, créés à la première connexion. Rôles vérifiés côté client uniquement (démo sans serveur). */
-export const ADMIN = { name: 'Admin démo', email: 'admin@recsys.lab', password: 'admin-recsys-lab' }
-export const TEST_USER = { name: 'Utilisateur test', email: 'test@recsys.lab', password: 'test-recsys-lab' }
+export const ADMIN = { name: 'Admin démo', email: 'admin@e-withme.app', password: 'admin-e-withme' }
+export const TEST_USER = { name: 'Utilisateur test', email: 'test@e-withme.app', password: 'test-e-withme' }
 export const roleOf = (a: Pick<Account, 'email' | 'role'>): Role => a.role ?? (a.email === ADMIN.email ? 'admin' : 'user')
 export const isAdmin = (s: Session | null) => s?.role === 'admin'
 

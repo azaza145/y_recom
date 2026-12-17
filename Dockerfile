@@ -1,4 +1,4 @@
-# Recsys Lab : image de production.
+# e-withme : image de production.
 # 1) Node construit le site statique (tests compris), 2) nginx le sert sur le port 80.
 
 FROM node:22-alpine AS build

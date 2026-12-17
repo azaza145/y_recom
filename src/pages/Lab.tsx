@@ -4,6 +4,7 @@ import { DEFAULT_PARAMS, METHODS, novelty, recommend, redundancy, type MethodId,
 import { likedIds, type UserApi } from '../store'
 import { INDEX, ParamControls } from './ForYou'
 import { LessonSpace } from '../ui/LessonSpace'
+import { PageFilm } from '../ui/PageFilm'
 
 const DOCS: Record<MethodId, { steps: string[]; formula: string; limits: string }> = {
   popular: {
@@ -58,13 +59,13 @@ export function Lab({ api, open }: { api: UserApi; open: (r: Resource) => void }
 
   return (
     <div className="container page">
-      <header className="page__head">
+      <PageFilm id="lab">
         <h1 className="h1">Laboratoire d’algorithmes</h1>
         <p className="section__lead">
           Même profil, mêmes paramètres, même catalogue : comparez les classements côte à côte.
           {user.interests.trim() ? <> Profil actuel : <em>{user.interests}</em>.</> : <> Votre profil est vide : les méthodes de contenu se replient sur la popularité. <a href="#pour-vous">Ajoutez des intérêts</a>.</>}
         </p>
-      </header>
+      </PageFilm>
 
       <div className="lab-top">
         <div className="panel lab-doc">

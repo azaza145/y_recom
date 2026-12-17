@@ -75,8 +75,8 @@ test('10 reels : fichiers présents, synchronisés avec les scènes, liés à un
 
 test('rôles : utilisateur par défaut, admin seulement si le rôle le dit', () => {
   assert.equal(roleOf({ email: 'x@y.fr' }), 'user')
-  assert.equal(roleOf({ email: 'admin@recsys.lab' }), 'admin')
-  assert.equal(roleOf({ email: 'admin@recsys.lab', role: 'user' }), 'user')
+  assert.equal(roleOf({ email: 'admin@e-withme.app' }), 'admin')
+  assert.equal(roleOf({ email: 'admin@e-withme.app', role: 'user' }), 'user')
   assert.equal(roleOf({ email: 'x@y.fr', role: 'admin' }), 'admin')
   assert.equal(isAdmin({ id: '1', name: 'A', email: 'a@b.fr', role: 'user' }), false)
   assert.equal(isAdmin({ id: '1', name: 'A', email: 'a@b.fr', role: 'admin' }), true)

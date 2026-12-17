@@ -4,6 +4,7 @@ import { normalize } from '../recsys/engine'
 import type { UserApi } from '../store'
 import { ResourceCard } from '../ui/ResourceCard'
 import { IconSearch } from '../ui/icons'
+import { PageFilm } from '../ui/PageFilm'
 
 const PAGE = 12
 
@@ -31,10 +32,10 @@ export function Catalogue({ api, open }: { api: UserApi; open: (r: Resource) => 
 
   return (
     <div className="container page">
-      <header className="page__head">
+      <PageFilm id="catalogue">
         <h1 className="h1">Catalogue</h1>
         <p className="section__lead">Les blocs du curriculum <a href="https://www.freecodecamp.org/learn" target="_blank" rel="noreferrer">freeCodeCamp</a> : recherche par titre ou mot-clé, filtres par certification, niveau et type.</p>
-      </header>
+      </PageFilm>
 
       <div className="filters" role="search">
         <label className="search">

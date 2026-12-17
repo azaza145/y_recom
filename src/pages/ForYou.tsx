@@ -6,6 +6,8 @@ import { likedIds, type UserApi } from '../store'
 import { ResourceCard } from '../ui/ResourceCard'
 import { IconInfo, IconRefresh } from '../ui/icons'
 import { LessonSpace } from '../ui/LessonSpace'
+import { CinemaScene } from '../ui/CinemaScene'
+import { PageFilm } from '../ui/PageFilm'
 
 const SUGGESTIONS = ['html forms', 'css flexbox', 'accessibility', 'javascript arrays', 'react', 'python', 'sql', 'node express', 'data visualization']
 export const INDEX = buildIndex(RESOURCES)
@@ -36,7 +38,7 @@ export function ForYou({ api, open }: { api: UserApi; open: (r: Resource) => voi
   const [method, setMethod] = useState<MethodId>('tfidf_mmr')
   const [params, setParams] = useState<Params>(DEFAULT_PARAMS)
   const [hideSeen, setHideSeen] = useState(false)
-  const [view, setView] = useState<'list' | 'space'>('list')
+  const [view, setView] = useState<'list' | 'space' | 'cinema'>('list')
   const liked = likedIds(user)
 
   const result = useMemo(
@@ -53,10 +55,10 @@ export function ForYou({ api, open }: { api: UserApi; open: (r: Resource) => voi
 
   return (
     <div className="container page">
-      <header className="page__head">
+      <PageFilm id="pour-vous">
         <h1 className="h1">Pour vous</h1>
         <p className="section__lead">Votre liste est recalculée à chaque changement de profil, de méthode ou de paramètre.</p>
-      </header>
+      </PageFilm>
 
       <div className="foryou">
         <aside className="panel" aria-label="Profil et réglages">
@@ -104,9 +106,12 @@ export function ForYou({ api, open }: { api: UserApi; open: (r: Resource) => voi
           </div>
           <div className="segmented view-toggle" role="group" aria-label="Affichage">
             <button aria-pressed={view === 'list'} onClick={() => setView('list')}>Liste</button>
+            <button aria-pressed={view === 'cinema'} onClick={() => setView('cinema')}>Cinéma</button>
             <button aria-pressed={view === 'space'} onClick={() => setView('space')}>Carte 3D</button>
           </div>
-          {view === 'space' ? (
+          {view === 'cinema' ? (
+            <CinemaScene key={user.interests} index={INDEX} interests={user.interests} liked={liked} onOpen={open} height={520} title="Vos recommandations, en plan séquence" />
+          ) : view === 'space' ? (
             <LessonSpace index={INDEX} interests={user.interests} liked={liked} highlight={result.items.map(i => i.id)} onOpen={open} height={560}
               caption="Vos recommandations sont reliées à votre profil. Cliquez un point pour ouvrir la leçon." />
           ) : (

@@ -1,4 +1,4 @@
-# Recsys Lab — page brief and style spec (taste-index method)
+# e-withme — page brief and style spec (taste-index method)
 
 Built with the Taste Index playbook (github.com/admud/taste-index, CC0): brief → style spec → copy → build →
 critique against the taste checklist.

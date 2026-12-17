@@ -147,7 +147,7 @@ export const REELS = [
 export function reelFrame(g, reel, p, n) {
   g.fillStyle = C.paper; g.fillRect(0, 0, RW, RH)
   // en-tête
-  text(g, `Recsys Lab · Reel ${String(n + 1).padStart(2, '0')}`, 48, 84, { size: 24, color: C.muted })
+  text(g, `e-withme · Reel ${String(n + 1).padStart(2, '0')}`, 48, 84, { size: 24, color: C.muted })
   g.save(); g.font = '600 22px Inter, sans-serif'; const tw = g.measureText(reel.topic).width + 32; g.restore()
   rr(g, RW - 48 - tw, 56, tw, 40, 20, C.ink); text(g, reel.topic, RW - 48 - tw / 2, 77, { size: 22, color: '#fff', align: 'center', base: 'middle', weight: 600 })
   // accroche

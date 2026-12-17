@@ -5,7 +5,7 @@ import { KIND_LABEL, RESOURCES, TOPICS } from '../data/resources'
 import { DEFAULT_PARAMS, METHODS, novelty, recommend, redundancy, type MethodId } from '../recsys/engine'
 import { INDEX } from './ForYou'
 import { IconArrowRight } from '../ui/icons'
-import { LessonSpace } from '../ui/LessonSpace'
+import { CinemaScene } from '../ui/CinemaScene'
 import { ModelStage } from '../ui/ModelStage'
 import { KIND_MODELS } from '../ui/models'
 import type { Kind } from '../data/resources'
@@ -84,24 +84,15 @@ function KindsSection() {
   )
 }
 
-const SPACE_INTERESTS = ['css grid', 'react state', 'sql', 'python data analysis', 'security']
-
-/** Section 3D : la carte des leçons et le profil choisi relié à ses recommandations. */
-function SpaceSection() {
-  const [interest, setInterest] = useState(SPACE_INTERESTS[0])
-  const ids = useMemo(() => recommend('tfidf_mmr', { interests: interest, liked: [] }, RESOURCES, { ...DEFAULT_PARAMS, k: 6 }, INDEX).items.map(i => i.id), [interest])
+/** Section cinéma : la scène interactive des leçons, de la visite des chapitres à vos recommandations. */
+function SpaceSection({ go }: { go: (r: string) => void }) {
   return (
     <section className="section container space-section" aria-labelledby="space-title">
       <div className="space-section__head">
-        <h2 className="h2" id="space-title">Les {RESOURCES.length} leçons, dans l’espace.</h2>
-        <p className="lead">Chaque point est une leçon. Deux leçons au vocabulaire proche sont proches sur la carte. Choisissez un intérêt : votre profil apparaît en bleu, relié à ses six recommandations.</p>
-        <div className="demo__chips" role="radiogroup" aria-label="Intérêt pour la carte">
-          {SPACE_INTERESTS.map(t => (
-            <button key={t} role="radio" aria-checked={interest === t} className="chip chip--btn" onClick={() => setInterest(t)}>{t}</button>
-          ))}
-        </div>
+        <h2 className="h2" id="space-title">Les {RESOURCES.length} leçons, en plan séquence.</h2>
+        <p className="lead">Chaque point est une leçon, placée selon son vocabulaire. La caméra parcourt les certifications ; choisissez un intérêt et elle rejoint votre profil, puis trace vos cinq recommandations.</p>
       </div>
-      <LessonSpace index={INDEX} interests={interest} highlight={ids} caption="Projection 3D (MDS) des similarités TF-IDF entre leçons." />
+      <CinemaScene index={INDEX} onOpen={() => go('pour-vous')} />
     </section>
   )
 }
@@ -126,7 +117,7 @@ export function Home({ go }: { go: (r: string) => void }) {
           <p className="kicker">Pour les élèves de freeCodeCamp</p>
           <h1 className="h-display">Trouvez votre prochaine leçon, et voyez pourquoi.</h1>
           <p className="lead">
-            Dites ce que vous voulez apprendre : Recsys Lab classe les {RESOURCES.length} blocs du curriculum freeCodeCamp
+            Dites ce que vous voulez apprendre : e-withme classe les {RESOURCES.length} blocs du curriculum freeCodeCamp
             avec TF-IDF et MMR, et affiche les mots qui justifient chaque rang.
           </p>
           <div className="hero__actions">
@@ -198,7 +189,7 @@ export function Home({ go }: { go: (r: string) => void }) {
 
       <KindsSection />
 
-      <SpaceSection />
+      <SpaceSection go={go} />
 
       <section className="band">
         <div className="container section">

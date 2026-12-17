@@ -328,7 +328,7 @@ export const SCENES = [
 export function frame(g, scene, p, { still = false, n = 0 } = {}) {
   g.fillStyle = C.paper; g.fillRect(0, 0, W, H)
   text(g, scene.title, 64, 76, { size: 34, font: 'display', weight: 600 })
-  text(g, `Recsys Lab · ${String(n + 1).padStart(2, '0')}/15`, W - 64, 74, { size: 20, color: C.muted, align: 'right' })
+  text(g, `e-withme · ${String(n + 1).padStart(2, '0')}/15`, W - 64, 74, { size: 20, color: C.muted, align: 'right' })
   line(g, 64, 98, W - 64, 98, C.line, 2)
   g.save(); scene.draw(g, p); g.restore()
   if (still) {

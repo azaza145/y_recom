@@ -31,8 +31,8 @@ function SiteFooter({ onReset }: { onReset?: () => void }) {
     <footer className="site-footer">
       <div className="container site-footer__inner">
         <div className="site-footer__brand">
-          <a href="#" className="brand"><IconLogo />Recsys Lab</a>
-          <p>Recommandations transparentes sur le curriculum freeCodeCamp. Comptes et profils restent dans ce navigateur.</p>
+          <a href="#" className="brand"><IconLogo />e-withme</a>
+          <p>La plateforme d’e-learning qui vous recommande la prochaine leçon, et vous montre pourquoi. Comptes et profils restent dans ce navigateur.</p>
         </div>
         <div>
           <h3>Produit</h3>
@@ -84,7 +84,7 @@ function App() {
       <a className="skip" href="#main" onClick={e => { e.preventDefault(); const m = document.getElementById('main'); m?.setAttribute('tabindex', '-1'); m?.focus() }}>Aller au contenu</a>
       <header className="topbar">
         <div className="container topbar__inner">
-          <a href="#" className="brand" aria-label="Recsys Lab, accueil"><IconLogo />Recsys Lab</a>
+          <a href="#" className="brand" aria-label="e-withme, accueil"><IconLogo />e-withme</a>
           <nav aria-label="Navigation principale">
             <ul className="nav">
               {(isAdmin(session) ? [...NAV, ADMIN_NAV] : NAV).map(({ route: r, label, icon: Icon }) => (

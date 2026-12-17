@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { IN_LAB, MEDIA, type MediaItem, type MediaType } from '../data/media'
 import { IconImage, IconPlay, IconVideo, IconX } from '../ui/icons'
 import { useTimeTracker, type Who } from '../ui/useTimeTracker'
+import { PageFilm } from '../ui/PageFilm'
 
 const FILTERS: { id: MediaType | ''; label: string }[] = [
   { id: '', label: `Tout (${MEDIA.length})` },
@@ -17,10 +18,10 @@ export function Media({ who }: { who: Who }) {
 
   return (
     <div className="container page">
-      <header className="page__head">
+      <PageFilm id="medias">
         <h1 className="h1">Médias</h1>
         <p className="section__lead">Quinze notions du moteur de recommandation, chacune en vidéo de 8 secondes et en schéma à garder sous les yeux.</p>
-      </header>
+      </PageFilm>
 
       <div className="segmented media__filter" role="group" aria-label="Type de média">
         {FILTERS.map(f => <button key={f.id} aria-pressed={type === f.id} onClick={() => setType(f.id)}>{f.label}</button>)}

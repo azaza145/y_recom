@@ -7,11 +7,14 @@
 import { SCENES, frame } from './scenes.js'
 import { REELS, reelFrame, RW, RH } from './reels.js'
 import { loopFrame, LW, LH } from './loop.js'
+import { filmFrame, FW, FH } from './films.js'
 const cv = document.getElementById('c'), g = cv.getContext('2d')
 const blobToB64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(b) })
 window.ready = document.fonts.ready.then(() => Promise.all(['600 20px "Inter Tight"', '500 20px Inter', '700 20px Inter', '400 20px "JetBrains Mono"'].map(f => document.fonts.load(f))))
 window.count = SCENES.length
 window.reelCount = REELS.length
+// En-têtes « cinéma » : world = { points, profile, topic, recs } fourni par render.mjs.
+window.filmStill = (world, id, u) => { cv.width = FW; cv.height = FH; filmFrame(g, world, id, u); return cv.toDataURL('image/jpeg', 0.9).split(',')[1] }
 // Boucle de l'accueil : image u (0 → 1) en JPEG, pour un encodage image par image sans raccord.
 window.loopStill = (u, type = 'image/jpeg') => { cv.width = LW; cv.height = LH; loopFrame(g, u); return cv.toDataURL(type, 0.92).split(',')[1] }
 // Reels : 10,5 s d'animation puis 1,5 s sur la fin, 720×1280.
