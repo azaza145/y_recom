@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { profileKey } from './auth'
 
 export interface UserState {
@@ -53,7 +54,13 @@ export function useHashRoute(): [string, (r: string) => void] {
   const get = () => window.location.hash.replace(/^#\/?/, '') || ''
   const [route, setRoute] = useState(get)
   useEffect(() => {
-    const on = () => setRoute(get())
+    // Changement de page en fondu (View Transitions), sauf si l'utilisateur réduit les animations.
+    const on = () => {
+      const next = get()
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown }
+      if (doc.startViewTransition && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) doc.startViewTransition(() => flushSync(() => setRoute(next)))
+      else setRoute(next)
+    }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])

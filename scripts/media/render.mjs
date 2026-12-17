@@ -14,12 +14,12 @@ const out = new URL('../../public/media/', import.meta.url)
 mkdirSync(out, { recursive: true })
 const { SCENES } = await import('./scenes.js')
 const { REELS } = await import('./reels.js')
-// `node render.mjs reels|loop|films` ne refait que les reels, la boucle de l'accueil ou les en-têtes (ffmpeg requis).
+// `node render.mjs reels|loop|films|trailers` ne refait que les reels, la boucle de l'accueil, les en-têtes ou les bandes-annonces (ffmpeg requis).
 const only = process.argv[2]
 
 const server = createServer((req, res) => {
   const name = req.url === '/' ? 'render.html' : req.url.slice(1)
-  const files = { 'render.html': 1, 'scenes.js': 1, 'reels.js': 1, 'loop.js': 1, 'films.js': 1, 'src/ui/cinema-core.js': '../../src/ui/cinema-core.js' }
+  const files = { 'render.html': 1, 'scenes.js': 1, 'reels.js': 1, 'loop.js': 1, 'films.js': 1, 'src/ui/cinema-core.js': '../../src/ui/cinema-core.js', 'src/ui/trailer-core.js': '../../src/ui/trailer-core.js' }
   const key = name.replace(/^(\.\.\/)+/, '')
   if (!files[key]) { res.writeHead(404).end(); return }
   res.writeHead(200, { 'content-type': key.endsWith('.js') ? 'text/javascript' : 'text/html' }).end(readFileSync(new URL(files[key] === 1 ? key : files[key], here)))
@@ -72,6 +72,23 @@ if (!only || only === 'films') {
     execFileSync('ffmpeg', [...input, '-c:v', 'libx264', '-crf', '26', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', new URL(`film-${id}.mp4`, out).pathname])
     rmSync(dir, { recursive: true })
     console.log(`film-${id}`)
+  }
+}
+if (!only || only === 'trailers') {
+  // Une bande-annonce de 10 s par certification, tirée de son contenu (mots-clés, titres, nom).
+  const { topicLayers, topicSlug, TONES, P } = await import('../../src/ui/trailer-core.js')
+  const catalogue = JSON.parse(readFileSync(new URL('../../src/data/fcc-catalogue.json', import.meta.url)))
+  const topics = [...new Set(catalogue.map(r => r.topic))]
+  for (const [i, topic] of topics.entries()) {
+    const d = { tone: TONES[i % TONES.length], ...topicLayers(topic, catalogue) }, id = `trailer-${topicSlug(topic)}`
+    const dir = mkdtempSync(join(tmpdir(), 'trailer-')), FPS = 24, N = P * FPS
+    for (let k = 0; k < N; k++) writeFileSync(join(dir, `${String(k).padStart(4, '0')}.jpg`), Buffer.from(await page.evaluate((d, u) => window.trailerStill(d, u), d, k / N), 'base64'))
+    writeFileSync(new URL(`${id}.jpg`, out), Buffer.from(await page.evaluate(d => window.trailerStill(d, 0.3), d), 'base64'))
+    const input = ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', join(dir, '%04d.jpg')]
+    execFileSync('ffmpeg', [...input, '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '38', '-row-mt', '1', '-an', new URL(`${id}.webm`, out).pathname])
+    execFileSync('ffmpeg', [...input, '-c:v', 'libx264', '-crf', '31', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', new URL(`${id}.mp4`, out).pathname])
+    rmSync(dir, { recursive: true })
+    console.log(id)
   }
 }
 if (!only || only === 'loop') {

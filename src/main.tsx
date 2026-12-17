@@ -11,12 +11,14 @@ import { Auth } from './pages/Auth'
 import { Admin } from './pages/Admin'
 import { Media } from './pages/Media'
 import { Reels } from './pages/Reels'
+import { Explorer } from './pages/Explorer'
 import { useTimeTracker } from './ui/useTimeTracker'
 import { isAdmin, ROLE_LABEL, useSession, type Session } from './auth'
-import { IconChart, IconFlask, IconGrid, IconLogo, IconLogout, IconPhone, IconSparkles, IconVideo } from './ui/icons'
+import { IconChart, IconFlask, IconGrid, IconLogo, IconLogout, IconPhone, IconPlay, IconSparkles, IconVideo } from './ui/icons'
 import './styles.css'
 
 const NAV = [
+  { route: 'explorer', label: 'Explorer', icon: IconPlay },
   { route: 'pour-vous', label: 'Pour vous', icon: IconSparkles },
   { route: 'catalogue', label: 'Catalogue', icon: IconGrid },
   { route: 'lab', label: 'Laboratoire', icon: IconFlask },
@@ -24,7 +26,7 @@ const NAV = [
   { route: 'reels', label: 'Reels', icon: IconPhone },
 ]
 const ADMIN_NAV = { route: 'admin', label: 'Admin', icon: IconChart }
-const PAGE_LABEL: Record<string, string> = { '': 'Accueil', 'pour-vous': 'Pour vous', catalogue: 'Catalogue', lab: 'Laboratoire', medias: 'Médias', reels: 'Reels', admin: 'Admin' }
+const PAGE_LABEL: Record<string, string> = { '': 'Accueil', explorer: 'Explorer', 'pour-vous': 'Pour vous', catalogue: 'Catalogue', lab: 'Laboratoire', medias: 'Médias', reels: 'Reels', admin: 'Admin' }
 
 function SiteFooter({ onReset }: { onReset?: () => void }) {
   return (
@@ -131,7 +133,8 @@ function Workspace({ session, route, go, onRoleChange }: { session: Session; rou
   return (
     <>
       <main id="main">
-        {route === 'pour-vous' ? <ForYou api={api} open={open} />
+        {route === 'explorer' ? <Explorer api={api} open={open} />
+          : route === 'pour-vous' ? <ForYou api={api} open={open} />
           : route === 'catalogue' ? <Catalogue api={api} open={open} />
           : route === 'lab' ? <Lab api={api} open={open} />
           : route === 'medias' ? <Media who={who} />

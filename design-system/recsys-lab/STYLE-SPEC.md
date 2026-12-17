@@ -26,3 +26,7 @@ bouncy elastic motion. → 5 tells × −2: start again from the references.
 - **Motion:** fade-up 12px, 320ms ease-out, once, on scroll; count-up on key numbers; score bars grow 400ms. No scroll-jacking, no bounce, no custom cursor. Everything off with prefers-reduced-motion.
 - **Section rhythm:** split hero with live demo → quiet proof row → steps beside a product snippet → full-bleed dark band with the comparison table → editorial methods table → closing CTA → dense footer.
 - **Avoid:** gradients, glow, glassmorphism, emoji, coloured headings, centred body copy, identical card grids on the landing page, “supercharge/unlock/elevate”, more than one accent, decorative backgrounds.
+
+## Exception : Explorer
+
+À la demande d'ANWAR, la page Explorer (`#explorer`) suit les codes des plateformes vidéo : fond sombre, lumières en dégradé qui prennent la teinte de la certification survolée, affiches animées et parallaxe. Le reste du site garde les règles ci-dessus.

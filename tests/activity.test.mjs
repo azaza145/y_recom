@@ -82,3 +82,16 @@ test('rôles : utilisateur par défaut, admin seulement si le rôle le dit', () 
   assert.equal(isAdmin({ id: '1', name: 'A', email: 'a@b.fr', role: 'admin' }), true)
   assert.equal(isAdmin(null), false)
 })
+
+test('Explorer : une bande-annonce par certification, et des couches tirées du contenu', async () => {
+  const { topicSlug, topicLayers, lessonLayers } = await import('../src/ui/trailer-core.js')
+  const topics = [...new Set(catalogue.map(r => r.topic))]
+  for (const topic of topics) {
+    for (const ext of ['webm', 'mp4', 'jpg']) assert.ok(existsSync(new URL(`../public/media/trailer-${topicSlug(topic)}.${ext}`, import.meta.url)), `${topic} ${ext}`)
+    const l = topicLayers(topic, catalogue)
+    assert.ok(l.mid.length > 0 && l.far.length > 0)
+  }
+  assert.equal(topicSlug('Bases de données relationnelles'), 'bases-de-donnees-relationnelles')
+  const one = lessonLayers(catalogue[0])
+  assert.deepEqual(one.near, [catalogue[0].title])
+})

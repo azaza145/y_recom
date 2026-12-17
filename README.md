@@ -10,6 +10,7 @@ inspiré du MVP [Learning Recsys Lab](https://github.com/MDSBD/sysrecomandation)
 - **Laboratoire** : fiches de méthode (étapes, formule, limites) et comparaison côte à côte avec redondance,
   nouveauté, thèmes couverts et temps de calcul.
 - **Médias** : 15 vidéos de 8 s et 15 schémas sur les notions de recommandation (popularité, TF-IDF, cosinus, MMR…).
+- **Explorer** : le catalogue façon plateforme vidéo. Une leçon recommandée à la une sur la bande-annonce de sa certification (parallaxe au défilement et à la souris), des rangées d'affiches animées, un aperçu vidéo tiré du contenu de la leçon au survol (ou au premier appui sur mobile), et un fond qui prend la teinte de la certification survolée. Les pages s'enchaînent en fondu.
 - **Cinéma** : une scène interactive où la caméra voyage dans les 464 leçons et va chercher vos recommandations ; chaque page a son plan séquence en en-tête.
 - **Reels** : 10 vidéos verticales de 12 s sur les bases du web (Flexbox, Grid, fetch…), chacune liée à sa leçon.
 - **Admin** : temps actif à la seconde par compte, page, leçon et média ; rôles utilisateur / administrateur et création de comptes.
@@ -62,6 +63,7 @@ versionnés et renvoie `index.html` pour le reste (les routes sont dans le `#`).
 | `src/activity.ts`, `src/pages/Admin.tsx` | Temps actif par compte (pages, leçons, médias), panneau d'administration, rôles et création de comptes |
 | `src/ui/LessonSpace.tsx` | Carte 3D interactive des leçons (MDS des similarités TF-IDF, `embed3d`) : glisser pour tourner, Ctrl + molette ou boutons pour zoomer, survol pour lire, clic pour ouvrir. Dans « Pour vous » (vue Carte 3D) et dans le Laboratoire |
 | `src/ui/CinemaScene.tsx`, `src/ui/cinema-core.js` | Scène cinématique interactive : la caméra visite les certifications, puis, dès qu'on choisit un intérêt, glisse vers votre profil et trace vos 5 recommandations (TF-IDF + MMR). Sur l'accueil et dans « Pour vous » (vue Cinéma) |
+| `src/pages/Explorer.tsx`, `src/ui/trailer-core.js` | Page Explorer et bandes-annonces du contenu : une vidéo par certification (`render.mjs trailers`) et un aperçu dessiné en direct pour chaque leçon |
 | `src/ui/PageFilm.tsx` | En-têtes de page en bande sombre avec un plan séquence en boucle (Pour vous, Catalogue, Laboratoire, Médias), à l'arrêt si l'utilisateur réduit les animations |
 | `src/ui/ModelStage.tsx`, `src/ui/models.ts` | Objets 3D low-poly [Polyfork](https://polyfork.dev) (un par format de leçon), recolorés dans la palette du site, three.js chargé à la demande. Télécharger les GLB : `node scripts/fetch_polyfork.mjs` (icône de repli si absents). Modèles sous CC BY 4.0, crédit dans le pied de page |
 | `src/components/reactbits/` | Composants [React Bits](https://github.com/DavidHDev/react-bits) (TS + CSS) : CountUp, AnimatedContent et TiltedCard (carte 3D retournable) |
