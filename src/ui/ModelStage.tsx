@@ -52,24 +52,46 @@ export function ModelStage({ kind, size = 180, label }: { kind: Kind; size?: num
 type Three = typeof import('three')
 
 function recolor(THREE: Three, root: import('three').Object3D) {
-  // Le matériau le plus saturé du modèle prend l'accent ; les autres passent en neutres teintés.
-  const mats: import('three').MeshStandardMaterial[] = []
+  // Les modèles Polyfork portent leurs couleurs par sommet (COLOR_0), sur un seul matériau.
+  // La teinte la plus saturée devient l'accent outremer (en gardant l'ombrage d'origine) ;
+  // tout le reste passe en neutres teintés, interpolés selon la luminance d'origine.
+  const sRGB = THREE.SRGBColorSpace
+  const stops = PALETTE.map(h => new THREE.Color(h))
+  const accent = new THREE.Color(ACCENT)
+  const accentHsl = accent.getHSL({ h: 0, s: 0, l: 0 }, sRGB)
+  const c = new THREE.Color(), hsl = { h: 0, s: 0, l: 0 }
+  const score = (x: typeof hsl) => x.s * (1 - Math.abs(x.l - 0.5) * 2)
+  const attrs: import('three').BufferAttribute[] = []
   root.traverse(o => {
-    const m = (o as import('three').Mesh).material
-    if (!m) return
-    for (const x of Array.isArray(m) ? m : [m]) if ('color' in x && !mats.includes(x as never)) mats.push(x as import('three').MeshStandardMaterial)
+    const mesh = o as import('three').Mesh
+    if (!mesh.isMesh) return
+    const col = mesh.geometry.getAttribute('color') as import('three').BufferAttribute | undefined
+    if (col && !attrs.includes(col)) attrs.push(col)
+    for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      const std = m as import('three').MeshStandardMaterial
+      if (col) std.color?.set('#ffffff')
+      std.map = null; std.roughness = 0.85; std.metalness = 0; std.emissive?.set('#000000'); std.needsUpdate = true
+    }
   })
-  const hsl = { h: 0, s: 0, l: 0 }
-  let accent: import('three').MeshStandardMaterial | null = null, best = 0.15
-  for (const m of mats) { m.color.getHSL(hsl); if (hsl.s * (1 - Math.abs(hsl.l - 0.5)) > best) { best = hsl.s * (1 - Math.abs(hsl.l - 0.5)); accent = m } }
-  for (const m of mats) {
-    m.map = null
-    m.color.getHSL(hsl)
-    const tone = m === accent ? ACCENT : PALETTE[Math.min(PALETTE.length - 1, Math.round(hsl.l * (PALETTE.length - 1)))]
-    m.color = new THREE.Color(tone)
-    m.roughness = 0.85; m.metalness = 0
-    m.emissive?.set('#000000')
-    m.needsUpdate = true
+  // Couleur clé : la plus saturée (et ni trop sombre ni trop claire) du modèle.
+  let key: typeof hsl | null = null
+  for (const a of attrs) for (let i = 0; i < a.count; i++) {
+    c.setRGB(a.getX(i), a.getY(i), a.getZ(i)).getHSL(hsl, sRGB)
+    if (score(hsl) > 0.25 && (!key || score(hsl) > score(key))) key = { ...hsl }
+  }
+  const hueDist = (h: number, k: number) => Math.min(Math.abs(h - k), 1 - Math.abs(h - k))
+  for (const a of attrs) {
+    for (let i = 0; i < a.count; i++) {
+      c.setRGB(a.getX(i), a.getY(i), a.getZ(i)).getHSL(hsl, sRGB)
+      if (key && hsl.s > 0.3 && hueDist(hsl.h, key.h) < 0.045) {
+        c.setHSL(accentHsl.h, accentHsl.s, Math.max(0.22, Math.min(0.8, accentHsl.l + (hsl.l - key.l) * 0.8)), sRGB)
+      } else {
+        const t = hsl.l * (stops.length - 1), j = Math.min(stops.length - 2, Math.floor(t))
+        c.copy(stops[j]).lerp(stops[j + 1], t - j)
+      }
+      a.setXYZ(i, c.r, c.g, c.b)
+    }
+    a.needsUpdate = true
   }
 }
 

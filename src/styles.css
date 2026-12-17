@@ -378,14 +378,14 @@ input[type='range'] { width: 100%; accent-color: var(--accent); min-height: 28px
 @media (max-width: 900px) { .snippet-wrap { position: static; } }
 
 /* ===== Polyfork 3D models ===== */
-.model { position: relative; display: grid; place-items: center; flex: none; }
-.model canvas { display: block; cursor: grab; }
+.model { position: relative; display: grid; place-items: center; flex: none; max-width: 100%; height: auto !important; aspect-ratio: 1; }
+.model canvas { display: block; cursor: grab; width: 100% !important; height: 100% !important; }
 .model canvas:active { cursor: grabbing; }
 .model__fallback { display: grid; place-items: center; width: 56%; aspect-ratio: 1; border-radius: 999px; background: var(--paper); color: var(--muted); }
 .model__fallback svg { width: 36%; height: 36%; }
 .kinds .lead { margin: 0 0 2rem; }
 .kinds__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
-.kinds__item { display: grid; gap: 0.5rem; justify-items: center; text-align: center; padding: 1.25rem 1rem 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.kinds__item { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; justify-items: center; text-align: center; padding: 1.25rem 1rem 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
 .kinds__item h3 { margin: 0; font-family: var(--display); font-size: 1.2rem; }
 .kinds__item p { margin: 0.2rem 0 0; }
 .modal__model { float: right; margin: 2.2rem 0 0.5rem 1rem; }
